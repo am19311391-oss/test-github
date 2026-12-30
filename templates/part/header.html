@@ -1,0 +1,178 @@
+<header{% if request.path == '/' %} class="home-header"{% endif %}>
+    <nav class="for-system-links">
+        <div class="d-flex gap-5px ">
+            {% if current_user.is_authenticated %}
+                <a href="/panel" class="link"><i class="fa-solid fa-user"></i><span>لیرامود من</span></a>
+            {% else %}
+                <a href="/login" class="link"><i class="fa-solid fa-user"></i><span>ثبت نام یا ورود</span></a>
+            {% endif %}
+            <button
+                    type="button"
+                    class="theme-toggle link"
+                    aria-label="فعال‌کردن تم تاریک"
+                    aria-pressed="false"
+                    title="تغییر تم">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+            <a href="/cart" class="link cart"><span>سبد خرید</span><i class="fa-solid fa-cart-shopping"></i></a>
+        </div>
+    </nav>
+
+    <form action="/search" class="search-box input-box">
+        <input id="search-input" type="text" name="q" placeholder="جستجو در همه کالا ها ..." value="{{ query }}">
+        <label id="site-title-for-phone" class="site-title-for-phone">جستجو در <span class="gold"><img width="130px" src="{{ url_for('static', filename = 'them_image/logo.png') }}"></span></label>
+        <button type="submit" class="option"><i class="fa-solid fa-search"></i></button>
+    </form>
+    <div class="header-for-main-page category-menu-toggle-container">
+        <button
+                type="button"
+                class="category-menu-toggle"
+                aria-expanded="false"
+                aria-controls="site-category-menu">
+            <i class="fa-solid fa-layer-group"></i>
+            <span>دسته‌بندی‌ها</span>
+            <i class="fa-solid fa-chevron-down category-menu-chevron"></i>
+        </button>
+        <div class="category-menu" id="site-category-menu" hidden>
+            <div class="category-menu-heading">
+                <div>
+                    <span class="category-menu-eyebrow">انتخاب سریع</span>
+                    <h2>دسته‌بندی محصولات</h2>
+                </div>
+                <span class="category-menu-hint">دستهٔ موردنظرت را انتخاب کن</span>
+            </div>
+            <div class="category category-menu-links">
+                <a href="/search?q=شورت پادار">
+                    <img src="{{ url_for('static', filename='them_image/baggy_shorts.png') }}" alt="">
+                    <span>شورت پادار</span>
+                    <i class="fa-solid fa-arrow-left"></i>
+                </a>
+                <a href="/search?q=تیشرت زنانه">
+                    <img src="{{ url_for('static', filename='them_image/t_shirt.png') }}" alt="">
+                    <span>تیشرت زنانه</span>
+                    <i class="fa-solid fa-arrow-left"></i>
+                </a>
+                <a href="/search?q=شلوار">
+                    <img src="{{ url_for('static', filename='them_image/pants.png') }}" alt="">
+                    <span>شلوار</span>
+                    <i class="fa-solid fa-arrow-left"></i>
+                </a>
+                <a href="/search?q=شلوارک">
+                    <img src="{{ url_for('static', filename='them_image/shorts.png') }}" alt="">
+                    <span>شلوارک</span>
+                    <i class="fa-solid fa-arrow-left"></i>
+                </a>
+                <a href="/search?q=تیشرت مردانه">
+                    <img src="{{ url_for('static', filename='them_image/t_shirt_for_man.png') }}" alt="">
+                    <span>تیشرت مردانه</span>
+                    <i class="fa-solid fa-arrow-left"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="header-for-other-page align-items">
+        <div class="d-flex align-items title-container ">
+            <button class="bg-transparent link page-back-button"><i id="close-page" class="fa-solid fa-arrow-right"></i>
+            </button>
+            <div>
+                <h3 class="title">{{ title_for_phone }}</h3>
+            </div>
+        </div>
+        <div class="d-flex align-items" style="justify-content: left; flex: 1">
+            <form action="/search" class="search-box-for-phone relative">
+                <button type="button" id="search-btn" class="link bg-transparent option"><i
+                        class="fa-solid fa-search"></i></button>
+                <input type="text" name="q" placeholder="جستجو در همه کالاها..." value="{{ query }}">
+            </form>
+            <a class="bg-transparent link " href='/cart'><i class="fa-solid fa-cart-shopping"></i></a>
+        </div>
+    </div>
+    <a class="logo" href="/"><img src="{{ url_for('static', filename = 'them_image/logo.png') }}" alt=""></a>
+</header>
+
+<script>
+
+    const query_search_input = document.getElementById('search-input')
+    const title_for_phone = document.querySelector('.site-title-for-phone')
+    const title_container = document.querySelector('.title-container')
+    if (query_search_input && title_for_phone) {
+        const syncSearchPlaceholder = () => {
+            if (query_search_input.value.length > 0) {
+                title_for_phone.classList.add('hidden')
+            } else {
+                title_for_phone.classList.remove('hidden')
+            }
+        }
+
+        syncSearchPlaceholder()
+        query_search_input.addEventListener('input', syncSearchPlaceholder)
+
+        if (title_container && title_container.clientWidth < title_for_phone.scrollWidth) {
+            title_for_phone.classList.add('moving');
+        }
+    }
+
+    // administrator header for phone
+    const search_box = document.querySelector('.search-box-for-phone')
+    const search_btn = document.getElementById('search-btn')
+    const close_page_btn = document.getElementById('close-page')
+    const title = document.querySelector('.title')
+    const other_page_header = document.querySelector('.header-for-other-page')
+    const main_header = document.querySelector('header')
+
+    if (search_box && search_btn && close_page_btn && title && title_container && other_page_header && main_header) {
+        search_btn.addEventListener('click', () => {
+            search_box.classList.add('active')
+            other_page_header.classList.add('search-active')
+            main_header.classList.add('search-expanded')
+            title.classList.add('hidden')
+            close_page_btn.className = "fa-solid fa-close search-active"
+        });
+
+        close_page_btn.addEventListener('click', () => {
+            if (!close_page_btn.classList.contains('search-active')) {
+                if (document.referrer.includes('/login')) {
+                    window.location.href = '/'
+                } else {
+                    history.back()
+                }
+            } else {
+                search_box.classList.remove('active')
+                other_page_header.classList.remove('search-active')
+                main_header.classList.remove('search-expanded')
+                title.classList.remove('hidden')
+                close_page_btn.classList.remove('search-active')
+                close_page_btn.className = "fa-solid fa-arrow-right"
+                search_btn.type = 'button'
+            }
+        });
+    }
+
+    const categoryToggle = document.querySelector('.category-menu-toggle')
+    const categoryMenu = document.getElementById('site-category-menu')
+
+    if (categoryToggle && categoryMenu) {
+        const closeCategoryMenu = () => {
+            categoryMenu.hidden = true
+            categoryToggle.setAttribute('aria-expanded', 'false')
+        }
+
+        categoryToggle.addEventListener('click', () => {
+            const isOpening = categoryMenu.hidden
+            categoryMenu.hidden = !isOpening
+            categoryToggle.setAttribute('aria-expanded', String(isOpening))
+        })
+
+        document.addEventListener('click', event => {
+            if (!categoryMenu.contains(event.target) && !categoryToggle.contains(event.target)) {
+                closeCategoryMenu()
+            }
+        })
+
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') closeCategoryMenu()
+        })
+    }
+
+
+</script>

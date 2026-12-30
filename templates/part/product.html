@@ -1,0 +1,62 @@
+<article class="product-card">
+    <a class="product-card-link" href="{{ url_for('general.product', product_id=product.id) }}">
+        <div class="header">
+            <img class="product-card-image"
+                 src="{{ url_for('static', filename='cover/' ~ product.get_first_image().id ~ '.jpg') }}"
+                 alt="{{ product.name }}">
+            {% if product.get_quantity > 0 and product.old_price != None and product.old_price > product.price %}
+                <span class="discount-percentage"
+                      title="تخفیف {{ product.get_discount_percentage() }} درصد"
+                      aria-label="تخفیف {{ product.get_discount_percentage() }} درصد">
+                    <span>%</span>
+                    <span class="PERSIAN">{{ product.get_discount_percentage() }}</span>
+                    <span class="discount-label">تخفیف</span>
+                </span>
+            {% endif %}
+            {% set images_quantity = product.get_images_quantity() %}
+            {% if images_quantity > 1 %}
+                <span class="product-card-image-count">
+                    <i class="fa-solid fa-images"></i>
+                    <span class="PERSIAN">{{ images_quantity }}</span>
+                </span>
+            {% endif %}
+            <div class="colors" aria-label="رنگ‌های محصول">
+                {% for color in product.colors %}
+                    <span class="product-card-color"
+                          style="--product-color: {{ color.color.hex }}"
+                          title="{{ color.color.name }}"></span>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="product-name-wrapper">
+            <p class="product-name">{{ product.name }}</p>
+            {% if product.get_quantity > 0 %}
+                {% set primary_color = product.get_is_primary_color() %}
+                {% if primary_color and primary_color.quantity <= 3 and primary_color.quantity > 0 %}
+                    <span class="text-red color-quantity">
+                        <i class="fa-solid fa-fire"></i>
+                        تنها {{ primary_color.quantity }} در انبار باقی مانده
+                    </span>
+                {% endif %}
+                <div class="price-wrapper">
+                    <span class="price">{{ product.price }}</span>
+                    {% if product.old_price != None and product.old_price > product.price %}
+                        <span class="price old-price">{{ product.old_price }}</span>
+                    {% endif %}
+                </div>
+            {% else %}
+                <span class="product-card-unavailable">ناموجود</span>
+            {% endif %}
+        </div>
+    </a>
+    {% set primary_color = product.get_is_primary_color() %}
+    {% if primary_color and primary_color.quantity > 0 %}
+        <form class="product-card-quick-add" action="/add-product-to-cart" method="get">
+            <input type="hidden" name="id" value="{{ product.id }}">
+            <input type="hidden" name="color" value="{{ primary_color.id }}">
+            <button class="add-to-cart gold-btn" type="submit" aria-label="افزودن {{ product.name }} به سبد خرید" title="افزودن سریع به سبد خرید">
+                <i class="fa-solid fa-plus"></i>
+            </button>
+        </form>
+    {% endif %}
+</article>

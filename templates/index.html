@@ -1,0 +1,405 @@
+{% extends 'base.html' %}
+
+{% block header %}
+    <title>فروشگاه اینترنتی Liramod</title>
+{% endblock %}
+
+{% block body %}
+    {% include 'part/header.html' %}
+
+    <style>
+        header {
+            background-color: #FDF9F4;
+        }
+
+        header .header-for-main-page {
+            display: block;
+        }
+
+        header .search-box {
+            display: block;
+        }
+
+        header .header-for-other-page {
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 15px;
+            }
+        }
+
+    </style>
+
+    <div class="banner-container" role="region" aria-label="بنرهای فروشگاه" aria-roledescription="carousel">
+        <div class="track" aria-live="off">
+            
+            <article class="banner">
+                <div class="banner-copy">
+                    <span class="banner-eyebrow"><i class="fa-solid fa-shirt"></i> استایل روزانه مردانه</span>
+                    <h2>تیشرت‌های مردانه</h2>
+                    <p>طرح‌های ساده و کاربردی برای استایلی راحت، شیک و متفاوت.</p>
+                    <a href="/search?q=تیشرت مردانه" class="banner-link">
+                        مشاهدهٔ محصولات
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </a>
+                </div>
+                <div class="banner-visual">
+                    <span class="banner-orbit"></span>
+                    <img
+                            class="banner-product"
+                            src="{{ url_for('static', filename='image/banner1.png') }}"
+                            alt="تیشرت مردانه"
+                            draggable="false">
+                </div>
+            </article>
+            <article class="banner active">
+                <div class="banner-copy">
+                    <span class="banner-eyebrow"><i class="fa-solid fa-wand-magic-sparkles"></i> انتخاب تازه برای شما</span>
+                    <h2>تیشرت‌های زنانه</h2>
+                    <p>سبک، راحت و مناسب هر روز؛ انتخابی خوش‌استایل برای روزهای شما.</p>
+                    <a href="/search?q=تیشرت زنانه" class="banner-link">
+                        مشاهدهٔ محصولات
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </a>
+                </div>
+                <div class="banner-visual">
+                    <span class="banner-orbit"></span>
+                    <img
+                            class="banner-product"
+                            src="{{ url_for('static', filename='image/banner2.png') }}"
+                            alt="تیشرت زنانه"
+                            draggable="false">
+                </div>
+            </article>
+            <article class="banner active">
+                <div class="banner-copy">
+                    <span class="banner-eyebrow"><i class="fa-solid fa-wand-magic-sparkles"></i> انتخاب تازه برای شما</span>
+                    <h2>شلوارک</h2>
+                    <p>خنک و راحت برای روزهای گرم؛ انتخابی سبک برای استایل روزمره و لحظه‌های آزاد.</p>
+                    <a href="/search?q=شلوارک" class="banner-link">
+                        مشاهدهٔ محصولات
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </a>
+                </div>
+                <div class="banner-visual">
+                    <span class="banner-orbit"></span>
+                    <img
+                            class="banner-product"
+                            src="{{ url_for('static', filename='image/banner3.png') }}"
+                            alt="شلوارک"
+                            draggable="false">
+                </div>
+            </article>
+            <article class="banner active">
+                <div class="banner-copy">
+                    <span class="banner-eyebrow"><i class="fa-solid fa-wand-magic-sparkles"></i>شلوار امروز</span>
+                    <h2>شلوار</h2>
+                    <p>از قرارهای روزانه تا دورهمی‌ها؛ شلوارهای خوش‌استایل برای راحتی و ظاهری مرتب در تمام روز.</p>
+                    <a href="/search?q=شلوار" class="banner-link">
+                        مشاهدهٔ محصولات
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </a>
+                </div>
+                <div class="banner-visual">
+                    <span class="banner-orbit"></span>
+                    <img
+                            class="banner-product"
+                            src="{{ url_for('static', filename='image/banner4.png') }}"
+                            alt="شلوار"
+                            draggable="false">
+                </div>
+            </article>
+            <article class="banner active">
+                <div class="banner-copy">
+                    <span class="banner-eyebrow"><i class="fa-solid fa-wand-magic-sparkles"></i>برای روزمره</span>
+                    <h2>شورت پادار</h2>
+                    <p>راحت و خوش‌فرم؛ انتخابی مناسب برای استفادهٔ روزانه و آسایش بیشتر در طول روز.</p>
+                    <a href="/search?q=شورت+پادار" class="banner-link">
+                        مشاهدهٔ محصولات
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </a>
+                </div>
+                <div class="banner-visual">
+                    <span class="banner-orbit"></span>
+                    <img
+                            class="banner-product"
+                            src="{{ url_for('static', filename='image/banner5.png') }}"
+                            alt="شورت پادار"
+                            draggable="false">
+                </div>
+            </article>
+        </div>
+        <div class="image-current-index" role="group" aria-label="انتخاب بنر">
+            <button class="current-index-span active" type="button" aria-label="نمایش بنر اول" aria-pressed="true"></button>
+            <button class="current-index-span" type="button" aria-label="نمایش بنر دوم" aria-pressed="false"></button>
+            <button class="current-index-span" type="button" aria-label="نمایش بنر سوم" aria-pressed="false"></button>
+            <button class="current-index-span" type="button" aria-label="نمایش بنر چهارم" aria-pressed="false"></button>
+            <button class="current-index-span" type="button" aria-label="نمایش بنر پنجم" aria-pressed="false"></button>
+        </div>
+        <div class="next-page" aria-label="کنترل بنرها">
+            <button class="gold-btn right-btn" type="button" aria-label="بنر قبلی" title="بنر قبلی"><i class="fa-solid fa-arrow-right"></i></button>
+            <button class="gold-btn left-btn" type="button" aria-label="بنر بعدی" title="بنر بعدی"><i class="fa-solid fa-arrow-left"></i></button>
+        </div>
+    </div>
+
+    <section class="home-benefits" aria-labelledby="home-benefits-title">
+        <div class="home-benefits-heading">
+            <div>
+                <span class="home-benefits-eyebrow"><i class="fa-solid fa-sparkles"></i> خریدی مطمئن و آسان</span>
+                <h2 id="home-benefits-title">چرا لیرامود؟</h2>
+                <p>هر مرحلهٔ خرید شما را ساده‌تر و مطمئن‌تر می‌کنیم.</p>
+            </div>
+            <button class="show-products-button" type="button" id="show-products-button">
+                <span>نمایش محصولات</span>
+                <i class="fa-solid fa-arrow-down"></i>
+            </button>
+        </div>
+        <div class="home-benefits-grid">
+            <article class="home-benefit-card">
+                <span class="home-benefit-icon"><i class="fa-solid fa-truck-fast"></i></span>
+                <div>
+                    <h3>ارسال سریع</h3>
+                    <p>ارسال به‌موقع و پیگیری سفارش تا رسیدن به دست شما.</p>
+                </div>
+            </article>
+            <article class="home-benefit-card">
+                <span class="home-benefit-icon"><i class="fa-solid fa-shield-halved"></i></span>
+                <div>
+                    <h3>کیفیت تضمین‌شده</h3>
+                    <p>محصولات باکیفیت و بررسی‌شده برای خریدی مطمئن.</p>
+                </div>
+            </article>
+            <article class="home-benefit-card">
+                <span class="home-benefit-icon"><i class="fa-solid fa-lock"></i></span>
+                <div>
+                    <h3>خرید امن</h3>
+                    <p>پرداخت و اطلاعات شما در تمام مراحل خرید محافظت می‌شود.</p>
+                </div>
+            </article>
+            <article class="home-benefit-card">
+                <span class="home-benefit-icon"><i class="fa-solid fa-headset"></i></span>
+                <div>
+                    <h3>پشتیبانی پاسخگو</h3>
+                    <p>برای پرسش‌ها و راهنمایی خرید، کنار شما هستیم.</p>
+                </div>
+            </article>
+            <article class="home-benefit-card">
+                <span class="home-benefit-icon"><i class="fa-solid fa-shirt"></i></span>
+                <div>
+                    <h3>تنوع محصولات</h3>
+                    <p>انتخاب‌های متنوع برای سلیقه‌ها و نیازهای مختلف.</p>
+                </div>
+            </article>
+            <article class="home-benefit-card">
+                <span class="home-benefit-icon"><i class="fa-solid fa-bag-shopping"></i></span>
+                <div>
+                    <h3>خرید آسان</h3>
+                    <p>جست‌وجو، انتخاب و افزودن به سبد در چند گام ساده.</p>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section class="products-container home-products" id="products" aria-labelledby="home-products-title">
+        <div class="home-products-heading">
+            <div>
+                <span class="home-products-eyebrow"><i class="fa-solid fa-store"></i> تازه‌های فروشگاه</span>
+                <h2 id="home-products-title">محصولات لیرامود</h2>
+                <p>گزیده‌ای از محصولات قابل‌خرید برای انتخاب سریع‌تر شما.</p>
+            </div>
+            <div class="home-products-tools">
+                <form action="/search" class="home-products-search" role="search" id="home-products-search-form">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" name="q" placeholder="جستجو در محصولات..." aria-label="جستجو در محصولات" autocomplete="off">
+                    <button type="submit">جستجو</button>
+                </form>
+                <span class="home-products-count" aria-live="polite">
+                    <i class="fa-solid fa-box-open"></i>
+                    <span class="PERSIAN" id="home-products-count">{{ products|length }}</span>
+                    محصول
+                </span>
+            </div>
+        </div>
+        <div class="products-grid" id="home-products-grid" aria-busy="false">
+            {% for product in products %}
+                {% include 'part/product.html' %}
+            {% endfor %}
+        </div>
+    </section>
+
+    <script>
+
+        const bannerContainer = document.querySelector('.banner-container')
+        const banners = Array.from(bannerContainer.querySelectorAll('.banner'))
+        const track = bannerContainer.querySelector('.track')
+        const indicators = Array.from(bannerContainer.querySelectorAll('.current-index-span'))
+        const left_btn = bannerContainer.querySelector('.left-btn')
+        const right_btn = bannerContainer.querySelector('.right-btn')
+        const showProductsButton = document.getElementById('show-products-button')
+        const productsSection = document.getElementById('products')
+        const productsSearchForm = document.getElementById('home-products-search-form')
+        const productsSearchInput = productsSearchForm.querySelector('input[name="q"]')
+        const productsGrid = document.getElementById('home-products-grid')
+        const productsCount = document.getElementById('home-products-count')
+        let productsSearchController = null
+        let productsSearchRequestId = 0
+        let productsSearchDebounceTimer = null
+        let current_index = 0
+        let autoplayTimer
+        let pointerStart = null
+
+        function showBanner(index) {
+            current_index = (index + banners.length) % banners.length
+            track.style.transform = `translateX(${current_index * 100}%)`
+            banners.forEach((banner, bannerIndex) => {
+                banner.classList.toggle('active', bannerIndex === current_index)
+            });
+            indicators.forEach((indicator, indicatorIndex) => {
+                const isActive = indicatorIndex === current_index
+                indicator.classList.toggle('active', isActive)
+                indicator.setAttribute('aria-pressed', String(isActive))
+            })
+        }
+
+        function scheduleAutoplay() {
+            clearTimeout(autoplayTimer)
+            if (document.hidden) return
+            autoplayTimer = setTimeout(() => {
+                showBanner(current_index + 1)
+                scheduleAutoplay()
+            }, 5000)
+        }
+
+        function pauseAutoplay() {
+            clearTimeout(autoplayTimer)
+        }
+
+        indicators.forEach((button, index) => {
+            button.addEventListener('click', () => {
+                showBanner(index)
+                scheduleAutoplay()
+            })
+        })
+
+        left_btn.addEventListener('click', () => {
+            showBanner(current_index + 1)
+            scheduleAutoplay()
+        })
+
+        right_btn.addEventListener('click', () => {
+            showBanner(current_index - 1)
+            scheduleAutoplay()
+        })
+
+        bannerContainer.querySelectorAll('.banner-link').forEach(link => {
+            link.addEventListener('pointerdown', event => event.stopPropagation())
+        })
+
+        bannerContainer.addEventListener('pointerdown', event => {
+            if (event.pointerType === 'mouse' && event.button !== 0) return
+            if (event.target instanceof Element && event.target.closest('a, button, input, textarea, select, [contenteditable="true"]')) return
+            pointerStart = {x: event.clientX, y: event.clientY, pointerId: event.pointerId}
+            pauseAutoplay()
+        })
+
+        bannerContainer.querySelectorAll('.banner-link').forEach(link => {
+            link.addEventListener('pointerdown', event => event.stopPropagation())
+        })
+
+        bannerContainer.addEventListener('pointerup', event => {
+            if (!pointerStart || pointerStart.pointerId !== event.pointerId) return
+            const deltaX = event.clientX - pointerStart.x
+            const deltaY = event.clientY - pointerStart.y
+            const swipeThreshold = Math.max(35, bannerContainer.clientWidth * 0.08)
+            pointerStart = null
+
+            if (Math.abs(deltaX) >= swipeThreshold && Math.abs(deltaX) > Math.abs(deltaY) * 1.2) {
+                showBanner(current_index + (deltaX < 0 ? 1 : -1))
+            }
+            scheduleAutoplay()
+        })
+
+        bannerContainer.addEventListener('pointercancel', () => {
+            pointerStart = null
+            scheduleAutoplay()
+        })
+
+        bannerContainer.addEventListener('pointerenter', pauseAutoplay)
+        bannerContainer.addEventListener('pointerleave', scheduleAutoplay)
+        bannerContainer.addEventListener('focusin', pauseAutoplay)
+        bannerContainer.addEventListener('focusout', event => {
+            if (!bannerContainer.contains(event.relatedTarget)) scheduleAutoplay()
+        })
+        document.addEventListener('visibilitychange', scheduleAutoplay)
+
+        async function fetchProducts(query) {
+            if (productsSearchController) productsSearchController.abort()
+            productsSearchController = new AbortController()
+            const requestId = ++productsSearchRequestId
+            productsGrid.setAttribute('aria-busy', 'true')
+
+            try {
+                const params = new URLSearchParams({q: query})
+                const response = await fetch(`/search-products?${params}`, {
+                    headers: {'Accept': 'application/json'},
+                    signal: productsSearchController.signal
+                })
+                if (!response.ok) throw new Error('دریافت محصولات با خطا روبه‌رو شد')
+
+                const data = await response.json()
+                if (requestId !== productsSearchRequestId) return
+                productsGrid.innerHTML = data.count
+                    ? data.html
+                    : '<p class="home-products-empty">هیچ محصولی پیدا نشد.</p>'
+                productsCount.textContent = data.count.toLocaleString('fa-IR')
+                productsGrid.classList.toggle('is-empty', data.count === 0)
+                productsGrid.querySelectorAll('.price').forEach(price => {
+                    price.innerHTML = parseInt(price.textContent).toLocaleString('fa-IR') + ' تومان '
+                })
+                productsGrid.querySelectorAll('.PERSIAN').forEach(text => {
+                    text.textContent = parseInt(text.textContent).toLocaleString('fa-IR')
+                })
+            } catch (error) {
+                if (requestId === productsSearchRequestId && error.name !== 'AbortError') {
+                    productsGrid.innerHTML = '<p class="home-products-error">دریافت محصولات با خطا روبه‌رو شد.</p>'
+                    productsCount.textContent = '۰'
+                }
+            } finally {
+                if (requestId === productsSearchRequestId) {
+                    productsGrid.setAttribute('aria-busy', 'false')
+                }
+            }
+        }
+
+        productsSearchInput.addEventListener('input', () => {
+            clearTimeout(productsSearchDebounceTimer)
+            if (productsSearchController) productsSearchController.abort()
+            productsSearchRequestId += 1
+            productsGrid.setAttribute('aria-busy', 'false')
+
+            const query = productsSearchInput.value.trim()
+            productsSearchDebounceTimer = setTimeout(() => {
+                fetchProducts(query)
+            }, 300)
+        })
+
+        productsSearchForm.addEventListener('submit', event => {
+            event.preventDefault()
+            clearTimeout(productsSearchDebounceTimer)
+            fetchProducts(productsSearchInput.value.trim())
+        })
+
+        showProductsButton.addEventListener('click', () => {
+            productsSection.scrollIntoView({
+                behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+                block: 'start'
+            })
+        })
+
+        scheduleAutoplay()
+
+    </script>
+
+{% endblock %}

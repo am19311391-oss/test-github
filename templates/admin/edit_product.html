@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block header %}
+    <title> ویرایش محصول {{ product.name }}</title>
+{% endblock %}
+
+{% block body %}
+    <h5> ویرایش محصول {{ product.name }}</h5>
+    <hr>
+    <div class="d-flex">
+        {% for image in product.images %}
+            <img width="200px" src="{{ url_for('static', filename='cover/' ~ image.id ~ '.jpg') }}" alt="عکس محصول">
+            <form action="/admin/panel/edit-image/{{ image.id }}" method="post" enctype="multipart/form-data">
+                <input type="file" name="cover">
+                <button type="submit">تغییر</button>
+            </form>
+            <br>
+        {% endfor %}
+    </div>
+    <form action="#" method="post" enctype="multipart/form-data">
+        <input type="text" name="name" placeholder="نام جدید" value="{{ product.name }}"><br>
+        <textarea name="description" placeholder="توضیحات جدید">{{ product.description }}</textarea><br>
+        <input type="number" name="price" placeholder="قیمت جدید" value="{{ product.price }}"><br>
+        <lable>عکس جدید</lable>
+        <input type="file" name="cover"><br>
+        <button type="submit">ویرایش</button>
+    </form>
+{% endblock %}p

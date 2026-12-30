@@ -1,0 +1,79 @@
+<footer class="site-footer" role="contentinfo">
+    <div class="site-footer-main">
+        <div class="site-footer-brand">
+            <a href="/" class="site-footer-logo" aria-label="لیرامود">
+                <img src="{{ url_for('static', filename='them_image/logo.png') }}" alt="لیرامود">
+            </a>
+            <p>لیرامود؛ فروشگاه اینترنتی پوشاک با انتخاب‌های تازه، خرید ساده و ارسال مطمئن برای استایل روزمره شما.</p>
+            <div class="site-footer-badges">
+                <span><i class="fa-solid fa-truck-fast"></i> ارسال سریع</span>
+                <span><i class="fa-solid fa-shield-halved"></i> خرید امن</span>
+                <span><i class="fa-solid fa-headset"></i> پشتیبانی پاسخگو</span>
+            </div>
+        </div>
+
+        <nav class="site-footer-column" aria-label="دسترسی سریع">
+            <h3>دسترسی سریع</h3>
+            <ul>
+                <li><a href="/"><i class="fa-solid fa-angle-left"></i>صفحه اصلی</a></li>
+                <li><a href="/cart"><i class="fa-solid fa-angle-left"></i>سبد خرید</a></li>
+                {% if current_user.is_authenticated %}
+                    <li><a href="/panel"><i class="fa-solid fa-angle-left"></i>لیرامود من</a></li>
+                    <li><a href="/favorites"><i class="fa-solid fa-angle-left"></i>علاقه‌مندی‌ها</a></li>
+                    <li><a href="/orders"><i class="fa-solid fa-angle-left"></i>سفارش‌ها</a></li>
+                {% else %}
+                    <li><a href="/login"><i class="fa-solid fa-angle-left"></i>ورود و ثبت نام</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+
+        <nav class="site-footer-column" aria-label="دسته‌بندی‌ها">
+            <h3>دسته‌بندی‌ها</h3>
+            <ul>
+                <li><a href="/search?q=تیشرت مردانه"><i class="fa-solid fa-angle-left"></i>تیشرت مردانه</a></li>
+                <li><a href="/search?q=تیشرت زنانه"><i class="fa-solid fa-angle-left"></i>تیشرت زنانه</a></li>
+                <li><a href="/search?q=شلوار"><i class="fa-solid fa-angle-left"></i>شلوار</a></li>
+                <li><a href="/search?q=شلوارک"><i class="fa-solid fa-angle-left"></i>شلوارک</a></li>
+                <li><a href="/search?q=شورت پادار"><i class="fa-solid fa-angle-left"></i>شورت پادار</a></li>
+            </ul>
+        </nav>
+
+        <div class="site-footer-column site-footer-trust">
+            <h3>خرید مطمئن از لیرامود</h3>
+            <ul class="site-footer-trust-list">
+                <li>
+                    <span class="site-footer-icon"><i class="fa-solid fa-truck-fast"></i></span>
+                    <span>ارسال به‌موقع و پیگیری سفارش تا رسیدن به دست شما.</span>
+                </li>
+                <li>
+                    <span class="site-footer-icon"><i class="fa-solid fa-shirt"></i></span>
+                    <span>تنوع محصولات برای سلیقه‌ها و نیازهای مختلف.</span>
+                </li>
+                <li>
+                    <span class="site-footer-icon"><i class="fa-solid fa-lock"></i></span>
+                    <span>پرداخت و اطلاعات شما در تمام مراحل خرید محافظت می‌شود.</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="site-footer-bottom">
+        <p>© تمامی حقوق این فروشگاه متعلق به لیرامود است.</p>
+        <button type="button" class="site-footer-top" id="site-footer-top">
+            <i class="fa-solid fa-arrow-up"></i>
+            <span>بازگشت به بالا</span>
+        </button>
+    </div>
+</footer>
+
+<script>
+    const footerTop = document.getElementById('site-footer-top')
+    if (footerTop) {
+        footerTop.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+            })
+        })
+    }
+</script>

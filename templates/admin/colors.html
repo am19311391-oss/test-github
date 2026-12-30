@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block header %}
+    <title>رنگ ها</title>
+{% endblock %}
+
+{% block body %}
+
+    <div class="admin account">
+        {% include 'part/account_menu.html' %}
+        <div class="account-content box colors">
+            <div class="new-color">
+                <h3 style="margin: 3px 0">رنگ های موجود</h3>
+                {% for color in colors %}
+                    <div class="color-container">
+                        <div class="color-container-grid"  style="grid-template-columns: 45px 1fr">
+                            <div style="width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    border: 1px solid #ccc; background: {{ color.hex }}"></div>
+                            <input color-id="{{ color.id }}" id="color-name" type="text" value="{{ color.name }}">
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="new-color">
+                <h3 style="margin: 5px 0;">اضافه کردن رنگ</h3>
+                <hr style="opacity: 0.5">
+                <form action="#" method="post">
+                    <div class="d-flex gap-10px align-items">
+                        <label>نام رنگ<input type="text" name="name"></label>
+                        <label class="color">رنگ<input name="hex" type="color"></label>
+                    </div>
+                    <button style="margin: 10px 0;" class="form-btn2" type="submit"><i class="fa-solid fa-plus"></i>
+                        افزودن
+                    </button>
+                    <p class="opacity-07 font-13"><i class="fa-solid fa-circle-info"></i> در اضافه کردن رنگ توجه کنید زیرا امکان حذف و غیرفعال کردن آن وجود ندارد </p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+        const colorNameInputs = document.querySelectorAll('input#color-name')
+
+        colorNameInputs.forEach(input => {
+            input.addEventListener('input', async () => {
+                const response = await fetch('/admin/panel/edit-color-name', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        new_color_name: input.value,
+                        color_id: input.getAttribute('color-id')
+                    })
+                });
+
+            });
+        });
+
+    </script>
+
+{% endblock %}

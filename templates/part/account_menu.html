@@ -1,0 +1,69 @@
+<div class="account-menu box">
+    <div class="profile">
+        <i class="fa-solid fa-user"></i>
+        <h3>
+            {% if not request.path.startswith('/admin') %}
+                {% if not current_user.full_name %} {{ current_user.email | truncate(20) }} {% else %}
+                    {{ current_user.full_name | truncate(30) }}
+                {% endif %}
+            {% else %}
+                پنل مدیریت
+            {% endif %}
+        </h3>
+    </div>
+    <div class="links">
+        {% if not request.path.startswith('/admin') %}
+            <a id="panel" href="/panel"><i class="fa-solid fa-user"></i>پروفایل</a>
+            <a id="orders" href="/orders"><i class="fa-solid fa-clipboard-list"></i>سفارشات</a>
+            <a id="favorites" href="/favorites"><i class="fa-solid fa-heart"></i>علاقه مندی ها</a>
+            <a id="account-information" href="/account-information"><i class="fa-solid fa-edit"></i>اطلاعات حساب</a>
+            <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i>خروج از حساب</a>
+        {% else %}
+            <a id="panel" href="/admin/panel"><i class="fa-solid fa-user"></i>داشبورد</a>
+            <a id="orders" href="/admin/panel/orders"><i class="fa-solid fa-clipboard-list"></i>سفارشات</a>
+            <a id="products" href="/admin/panel/products"><i class="fa-solid fa-box"></i>محصولات</a>
+            <a id="add-product" href="/admin/panel/add-product"><i class="fa-solid fa-plus"></i>محصول جدید</a>
+            <a id="colors" href="/admin/panel/colors"><i class="fa-solid fa-palette"></i>رنگ ها</a>
+            <a href="/admin/logout"><i class="fa-solid fa-right-from-bracket"></i>خروج </a>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    {% if not request.path.startswith('/admin') %}
+        if (window.location.pathname === '/panel') {
+            document.getElementById('panel').classList.add('active')
+        }
+        if (window.location.pathname === '/orders') {
+            document.getElementById('orders').classList.add('active')
+        }
+        if (window.location.pathname === '/favorites') {
+            document.getElementById('favorites').classList.add('active')
+        }
+        if (window.location.pathname === '/account-information') {
+            document.getElementById('account-information').classList.add('active')
+        }
+    {% else %}
+        if (window.location.pathname === '/admin/panel') {
+            document.getElementById('panel').classList.add('active')
+        }
+        if (window.location.pathname === '/admin/panel/orders') {
+            document.getElementById('orders').classList.add('active')
+        }
+
+        if (window.location.pathname === '/admin/panel/add-product') {
+            document.getElementById('add-product').classList.add('active')
+        }
+        if (window.location.pathname === '/admin/panel/products') {
+            document.getElementById('products').classList.add('active')
+        }
+        if (window.location.pathname === '/admin/panel/colors') {
+            document.getElementById('colors').classList.add('active')
+        }
+    {% endif %}
+</script>
+
+
+
+
+

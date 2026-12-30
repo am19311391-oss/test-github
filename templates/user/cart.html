@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+{% block header %}
+    <title>سبد خرید</title>
+{% endblock %}
+
+{% block body %}
+    {% include 'part/header.html' %}
+    <div class="cart-page d-flex">
+        <div class="box cart">
+            <h3>سبد خرید</h3>
+            {% if cart != None and cart.cart_items.count() > 0 %}
+                <div class="cart-item-container">
+                    {% for cart_item in cart.cart_items %}
+                        <div class="cart-item d-flex gap-5px">
+                            {% if cart_item.product.is_active %}
+                                <a href="{{ url_for('general.product', product_id=cart_item.product.id) }}"><img
+                                    src="{{ url_for('static', filename = 'cover/' ~ cart_item.product.get_first_image().id  ~ '.jpg' ) }}"></a>
+                            {% else %}
+                                <img src="{{ url_for('static', filename = 'cover/' ~ cart_item.product.get_first_image().id  ~ '.jpg' ) }}" alt="{{ cart_item.product.name }}">
+                            {% endif %}
+                            <div class="detail">
+                                <p>{{ cart_item.product.name }}</p>
+                                <div class="price-wrapper">
+                                    <span class="price">{{ cart_item.price }}</span>
+                                    {% if cart_item.product.old_price != None and cart_item.product.old_price > cart_item.price %}
+                                        <span class="price old-price">{{ cart_item.product.old_price }}</span>
+                                    {% endif %}
+                                </div>
+                                {% set color = cart_item.color %}
+                                <span class="d-flex gap-5px">رنگ <div
+                                        class="color-contrast-text"
+                                        style="background: {{ color.color.hex }}; padding: 2px 7px; font-weight: 600; border-radius: 9999px; height: fit-content">{{ color.color.name }}</div>
+                                </span>
+                                {% if not cart_item.product.is_active %}
+                                    <p class="cart-item-unavailable">این محصول غیرفعال شده است؛ برای ادامهٔ خرید آن را از سبد حذف کنید.</p>
+                                {% elif not cart_item.color.is_active %}
+                                    <p class="cart-item-unavailable">این رنگ دیگر موجود نیست؛ کالا را از سبد خرید حذف کنید.</p>
+                                {% endif %}
+                                <div class="add-to-cart {% if not cart_item.product.is_active or not cart_item.color.is_active %} delete-from-cart {% endif %}">
+                                    {% if cart_item.product.is_active and cart_item.color.is_active %}
+                                        <form action="/add-product-to-cart" method="post">
+                                            <input type="hidden" name="id" value="{{ cart_item.product.id }}">
+                                            <input type="hidden" name="color" value="{{ color.id }}">
+                                            <button class="bg-transparent {% if cart_item.quantity == cart_item.color.quantity %} not-allowed {% endif %}"
+                                                    type="submit"><i class="fa-solid fa-plus"></i>
+                                            </button>
+                                        </form>
+                                        <span>{{ cart_item.quantity }}</span>
+                                        <form action="/remove-product-from-cart" method="post">
+                                            <input type="hidden" name="id" value="{{ cart_item.id }}">
+                                            <button class="bg-transparent" type="submit"><i
+                                                    class="fa-solid fa-minus"></i>
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <form action="/remove-product-from-cart" method="post">
+                                            <input type="hidden" name="id" value="{{ cart_item.id }}">
+                                            <button class="bg-transparent remove-disabled-product" type="submit">
+                                                حذف از سبد
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div style="max-width: 300px; margin: auto; display: flex; align-items: center; flex-direction: column">
+                    <img width="130px" class="non-existent"
+                         src="{{ url_for('static', filename = 'them_image/shopping.png') }}">
+                    <h3 style="opacity: 0.4">سبد خرید شما خالی است</h3>
+                </div>
+            {% endif %}
+        </div>
+        <div class="payment box">
+            {% if cart != None and cart.cart_items.count() > 0 %}
+                <h3>جزییات پرداخت</h3>
+                <div class="detail"><h4>مجموع قیمت کالاها</h4>
+                    <h3 class="price">{{ cart.get_main_total_price() }}</h3></div>
+                {% if cart.get_purchase_profit() > 0 %}
+                    <div class="detail"><h4>سود شما از خرید</h4>
+                        <h3 class="price">{{ cart.get_purchase_profit() }}</h3></div>
+                {% endif %}
+                <div class="detail"><h4>مبلغ نهایی</h4>
+                    <h3 style="color: var(--gold-color); font-weight: 800" class="price">{{ cart.total_price() }}</h3>
+                </div>
+                <div class="detail"><h4>تعداد کالاها</h4>
+                    <h3><span class="PERSIAN">{{ cart.get_cart_items_quantity() }}</span> عدد</h3></div>
+                <hr style="opacity: 0.3">
+                <div class="detail"><h4>شماره موبایل</h4>
+                    {% if current_user.phone %}
+                        <span class="font-15 opacity-07">{{ current_user.phone }}</span>
+                    {% else %}
+                        <a href="/account-information?next_page=/cart" class="custom-link blue">وارد نشده <i
+                                class="fa-solid fa-arrow-left-long"></i> </a>
+                    {% endif %}
+                </div>
+                <div class="detail"><h4>نام و نام خانوادگی</h4>
+                    {% if current_user.full_name %}
+                        <span class="font-15 opacity-07">{{ current_user.full_name }}</span>
+                    {% else %}
+                        <a href="/account-information?next_page=/cart" class="custom-link blue"> وارد نشده <i
+                                class="fa-solid fa-arrow-left-long"></i> </a>
+                    {% endif %}
+                </div>
+                <hr style="opacity: 0.3">
+                <div style="margin-bottom: 10px" class="d-flex flex-wrap"><p><span
+                        style="font-weight: 700; color: var(--gold-color2)"> <i
+                        class="fa-solid fa-location-dot"></i> تحویل در:</span>{% if current_user.address %}
+                    {{ current_user.address }} {% else %}
+                    <span style="margin: 10px 0; font-size: 15px">آدرس انتخاب نشده است</span>
+                {% endif %}</p>
+                    <a style="margin: 0 5px" href="/account-information?next_page=/cart" class="custom-link">
+                        {% if not current_user.address %} انتخاب آدرس {% else %} تغییر آدرس {% endif %}<i
+                            class="fa-solid fa-arrow-left-long"></i></a></div>
+                <a href="/payment">
+                    <button class="form-btn">ثبت سفارش</button>
+                </a>
+                <div class="d-flex align-items gap-5px" style="opacity: 0.4; font-size: 12px"><i
+                        class="fa-solid fa-circle-info"></i>
+                    <p>توجه داشته باشید در صورت کمبود یا نبود موجودی کالا ها، تعداد آنها کاهش یا از سبد خرید حذف خواهد
+                        شد</p></div>
+                </div>
+
+            {% else %}
+                <h3>هیچ محصولی به سبد خریدتان اضافه نکرده اید</h3>
+                <a href="/">
+                    <button style="font-size: 18px" class="form-btn2">بازگشت به فروشگاه</button>
+                </a>
+            {% endif %}
+    </div>
+{% endblock %}

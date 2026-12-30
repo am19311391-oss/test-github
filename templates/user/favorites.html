@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block header %}
+    <title>پنل کاربری</title>
+{% endblock %}
+
+{% block body %}
+
+    {% include 'part/header.html' %}
+    <div class='account'>
+        {% include 'part/account_menu.html' %}
+        <div class="account-content box favorites-container">
+            {% if favorites %}
+
+                <div class="favorites">
+                    {% for favorite in favorites %}
+                        <div selected-color="{{ favorite.color.id }}" product-id="{{ favorite.product.id }}"
+                             id="favorite-{{ loop.index }}"
+                             class="favorite">
+                            <a style="position: relative" href="/product/{{ favorite.product.id }}">
+                                <img src="{{ url_for('static', filename = 'cover/' ~ favorite.product.get_first_image().id ~ '.jpg' ) }}">
+                                {% if not favorite.color.quantity > 0 %}
+                                    <span class="bg-black-transparent font-13">ناموجود</span>
+                                {% endif %}
+                            </a>
+                            <div class="name-wrapper">
+                                <h4>{{ favorite.product.name }}</h4>
+                                <span style="color: #a8a8a8; font-weight: 300">رنگ {{ favorite.color.color.name }}</span>
+                                <div class="price-wrapper">
+                                    <span class="price">{{ favorite.product.price }}</span>
+                                    {% if favorite.product.old_price != None and favorite.product.old_price > favorite.product.price %}
+                                        <span class="old-price price">{{ favorite.product.old_price }}</span>
+                                    {% endif %}
+                                </div>
+
+                            </div>
+                            <div class="favorite-options">
+                                {% if favorite.color.quantity > 0 %}
+                                    <form style="flex: 6" action="/add-product-to-cart" method="post">
+                                        <input type="hidden" name="id" value="{{ favorite.product.id }}">
+                                        <input type="hidden" name="color" value="{{ favorite.color.id }}">
+                                        <button class="form-btn2" type="submit">اضافه به سبد</button>
+                                    </form>
+                                {% else %}
+                                    <a href="/product/{{ favorite.product.id }}" style="flex: 6">
+                                        <button class="form-btn2">مشاهده رنگ های دیگر</button>
+                                    </a>
+                                {% endif %}
+                                <button data-target="{{ loop.index }}" class="form-btn2 delete-favorite" type="button">
+                                    <i
+                                            class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="d-flex" style="flex-direction: column; align-items: center">
+                    <img class="non-existent" src="{{ url_for('static', filename='them_image/heart.png') }}" >
+                    <h3 style="opacity: 0.5">هیج محصولی به علاقه مندی اضافه نکردی</h3>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        const deleteFavoriteBtn = document.querySelectorAll('.delete-favorite')
+
+        deleteFavoriteBtn.forEach(button => {
+            button.addEventListener('click', async () => {
+                const data_target = button.getAttribute('data-target')
+                const favorite = document.getElementById('favorite-' + data_target)
+                const product_id = favorite.getAttribute('product-id')
+                const selectedColor = favorite.getAttribute('selected-color')
+
+                const response = await fetch('/toggle-favorite', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        product_id: product_id,
+                        color_id: selectedColor
+                    })
+                });
+
+                const data = await response.json();
+                if (!data.favorite) {
+                    favorite.remove()
+                }
+            });
+        });
+    </script>
+
+{% endblock %}
+

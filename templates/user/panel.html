@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block header %}
+    <title>پنل کاربری</title>
+{% endblock %}
+
+{% block body %}
+
+    {% include 'part/header.html' %}
+
+    <div class='account'>
+        {% include 'part/account_menu.html' %}
+        <div class="account-content main box">
+
+            <div class="d-flex orders_information" style="gap: 10px">
+                <div class="detail " style="padding: 0">
+                    <h4>سفارش های من</h4>
+                    <a href="/orders?status=paid" class="order-detail">
+                        <h3>{{ current_user.get_carts_quantity(cart_status='paid') }} سفارش پرداخت شده</h3><img
+                            src="{{ url_for('static', filename='them_image/payment.png') }}"></a>
+                    <a href="/orders?status=send" class="order-detail">
+                        <h3>{{ current_user.get_carts_quantity(cart_status='send') }} سفارش ارسال شده</h3><img
+                            src="{{ url_for('static', filename='them_image/send.png') }}"></a>
+                    <a href="/orders?status=rejected" class="order-detail">
+                        <h3>{{ current_user.get_carts_quantity(cart_status='rejected') }} سفارش لغو شده</h3><img
+                            src="{{ url_for('static', filename='them_image/cancel_order.png') }}"></a>
+                    <a style="text-align: center; padding: 10px 0" class="custom-link" href="/orders"> مشاهده همه ی
+                        سفارش ها <i class="fa-solid fa-arrow-left-long"></i></a>
+                </div>
+                <div class="detail address">
+                    <h4>آدرس</h4>
+                    <p>{% if current_user.address %} {{ current_user.address }} {% else %} آدرس انتخاب نشده است . لطفا آدرس منزلتان را وارد نمایید {% endif %}</p>
+                    <a style="padding: 10px 0" class="custom-link" href="/account-information">{% if current_user.address == None %} انتخاب آدرس {% else %} تغییر آدرس {% endif %}<i class="fa-solid fa-arrow-left-long"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}
+

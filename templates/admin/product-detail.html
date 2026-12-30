@@ -1,0 +1,232 @@
+{% extends 'base.html' %}
+
+{% block header %}
+    <title>جزییات محصول</title>
+{% endblock %}
+
+{% block body %}
+    <div class="admin-product-detail">
+        <form action="#" method="post" enctype="multipart/form-data">
+            <div class="product-information box">
+                <div>
+                    <h3>اطلاعات محصول</h3>
+                    <hr>
+                </div>
+                <div class="product-active-control {% if not product.is_active %}inactive{% endif %}">
+                    <div>
+                        <strong>{% if product.is_active %}محصول فعال است{% else %}محصول غیرفعال است{% endif %}</strong>
+                        <p>
+                            {% if product.is_active %}
+                                محصول در فروشگاه نمایش داده می‌شود و قابل خرید است.
+                            {% else %}
+                                محصول برای کاربران پنهان است و امکان خرید آن وجود ندارد.
+                            {% endif %}
+                        </p>
+                    </div>
+                    <button
+                            type="submit"
+                            name="toggle_product_active"
+                            value="1"
+                            class="simple-btn {% if product.is_active %}red-btn{% endif %}">
+                        {% if product.is_active %}غیرفعال کردن محصول{% else %}فعال کردن محصول{% endif %}
+                    </button>
+                </div>
+                <div class="form-group">
+                    <label>نام محصول
+                        <input
+                                type="text"
+                                name="name"
+                                value="{{ product.name }}">
+                    </label>
+                </div>
+
+                <div class="form-group">
+                    <label>توضیحات
+                        <textarea name="description">{{ product.description }}</textarea>
+                    </label>
+                </div>
+                <label>قیمت</label>
+
+                <input
+                        type="number"
+                        name="price"
+                        value="{{ product.price }}">
+            </div>
+            <div class="box">
+                <div>
+                    <h3>تصاویر محصول</h3>
+                    <hr>
+                </div>
+                <div class="product-images">
+                    {% for image in product.images %}
+                        <div class="image-container" id="image-{{ image.id }}">
+                            <img src="{{ url_for('static', filename='cover/' ~ image.id ~ '.jpg') }}">
+                            <button type="button" id="delete-image-btn" class="delete" image-id="{{ image.id }}">حذف
+                            </button>
+                        </div>
+                    {% endfor %}
+                    <label class="new-image">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <span>افزودن تصویر</span>
+                        <input
+                                type="file"
+                                name="new_images"
+                                multiple
+                                accept="image/*"
+                                hidden
+                        >
+                    </label>
+                </div>
+            </div>
+            <div class="box">
+                <div>
+                    <h3>رنگ ها</h3>
+                    <hr>
+                </div>
+                <div class="product-colors">
+                    <div class="colors-container">
+                        {% include 'admin/_colors.html' %}
+                    </div>
+                    <div>
+                        <hr>
+                        <div class="d-flex flex-wrap gap-20px">
+                            {% for color in colors %}
+                                <button id="add-color-{{ color.id }}" color-id="{{ color.id }}" type="button"
+                                        class="d-flex gap-5px align-items new-color-btn">
+                                    <div style="width: 20px; height: 20px; background: {{ color.hex }}; border-radius: 50%"></div>
+                                    <span>{{ color.name }}</span>
+                                    <i class="fa-solid fa-plus"></i>
+                                </button>
+                            {% endfor %}
+                            <a class="d-flex gap-5px align-items new-color-btn" href="/admin/panel/colors">افزودن رنگ
+                                جدید <i class="fa-solid fa-plus"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button type="submit" class="form-btn">ذخیره تغییرات</button>
+        </form>
+
+        <div class="modal">
+            <div class="model-header">
+                <button class="close-model"><i class="fa-solid fa-close"></i></button>
+                <h3>غیرفعال کردن رنگ محصول</h3>
+            </div>
+            <div class="model-body">
+                <span>آیا از غیر فعال کردن رنگ محصول اطمینان دارید؟</span>
+                <div class="d-flex gap-10px">
+                    <a href="#">
+                        <button class="simple-btn red-btn">غیرفعال <i class="fa-solid fa-ban"></i></button>
+                    </a>
+                    <a href="#">
+                        <button class="simple-btn">انصراف</button>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+
+    <script type="module">
+        import {Eggy} from '{{ url_for('static', filename='js/eggy.js') }}';
+
+        const deleteImageButtons = document.querySelectorAll('#delete-image-btn')
+        deleteImageButtons.forEach(button => {
+            button.addEventListener('click', async () => {
+                const image_id = button.getAttribute('image-id')
+                const response = await fetch('/admin/panel/product/delete-image/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        product_id: {{ product.id }},
+                        image_id: image_id
+                    })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    const box = document.getElementById('image-' + image_id)
+                    box.remove()
+                }
+            });
+
+        })
+        // add color
+        const addColorButtons = document.querySelectorAll('.new-color-btn')
+        const colorsContainer = document.querySelector('.colors-container')
+
+
+        function setupColorButtons() {
+
+            const toggleColorButtons = document.querySelectorAll('[p-color-id]');
+
+            toggleColorButtons.forEach(button => {
+                const p_color_id = button.getAttribute('p-color-id')
+                button.addEventListener('click', async () => {
+                    const response = await fetch(`/admin/panel/toggle-product-color`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            product_color_id: p_color_id,
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        colorsContainer.innerHTML = data.html;
+
+                        await Eggy({
+                            'title': 'موفق',
+                            'message': data.message,
+                            'type': 'success'
+                        })
+                    } else {
+                        await Eggy({
+                            'title': 'خطا',
+                            'message': data.message,
+                            'type': 'error'
+                        })
+                    }
+
+
+                    setupColorButtons()
+                });
+
+            });
+        }
+
+        addColorButtons.forEach(button => {
+            button.addEventListener('click', async () => {
+                const color_id = button.getAttribute('color-id')
+
+                const response = await fetch('/admin/panel/products/add-color', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        product_id: {{ product.id }},
+                        color_id: color_id
+                    })
+                });
+
+                const data = await response.text();
+                document.getElementById('add-color-' + color_id).remove();
+                colorsContainer.innerHTML = data
+
+                setupColorButtons()
+            });
+        });
+
+
+        setupColorButtons()
+
+    </script>
+
+{% endblock %}

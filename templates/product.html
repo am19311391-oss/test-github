@@ -1,0 +1,822 @@
+{% extends 'base.html' %}
+
+{% block header %}
+    <title> مشاهده جزییات محصول {{ product.name }}</title>
+{% endblock %}
+
+{% block body %}
+    {% include 'part/header.html' %}
+    <div class="d-flex product">
+        <div class="image product-gallery">
+            <div class="product-gallery-stage">
+                <span class="product-gallery-badge">
+                    <i class="fa-regular fa-images"></i>
+                    {{ product.get_images_quantity() }} تصویر
+                </span>
+                {% for image in product.images %}
+                    <img class="product-image {% if loop.first %} active {% endif %}" id="image-{{ loop.index }}"
+                         src="{{ url_for('static', filename='cover/' ~ image.id ~ '.jpg') }}"
+                         alt="{{ product.name }}">
+                {% endfor %}
+                <span class="product-gallery-decoration" aria-hidden="true"></span>
+            </div>
+            {% if product.get_images_quantity() > 1 %}
+                <div class="d-flex gap-5px next_image_container" aria-label="تصاویر دیگر محصول">
+                    {% for image in product.images %}
+                        <button data-target="{{ loop.index }}"
+                                class="next_image_btn {% if loop.first %} active {% endif %}"
+                                type="button"
+                                aria-label="نمایش تصویر {{ loop.index }}"
+                                title="تصویر {{ loop.index }}">
+                            <img width="100px" src="{{ url_for('static', filename='cover/' ~ image.id ~ '.jpg') }}"
+                                 alt="">
+                        </button>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="product-detail-box">
+            <div class="header">
+                <div class="product-heading">
+                    <span class="product-eyebrow"><i class="fa-solid fa-sparkles"></i> انتخابی برای شما</span>
+                    <h4>{{ product.name }}</h4>
+                </div>
+                <button id="add-to-favorite" class="gold-btn add-favorite" type="button" aria-label="افزودن به علاقه‌مندی‌ها">
+                    <i class="fa-solid fa-heart"></i>
+                    <span>افزودن به علاقه مندی</span>
+                </button>
+            </div>
+            <div class="product-detail-divider"></div>
+            <div class="product-description">
+                <span class="product-section-label"><i class="fa-regular fa-file-lines"></i> دربارهٔ محصول</span>
+                <p>{{ product.description }}</p>
+            </div>
+            {% if product.get_quantity > 0 %}
+                <form action="/add-product-to-cart" method="get">
+                    <input type="hidden" name="id" value="{{ product.id }}">
+                    <div class="product-color-picker">
+                        <div class="product-option-heading">
+                            <span class="product-section-label"><i class="fa-solid fa-palette"></i> رنگ‌بندی</span>
+                            <span class="product-option-hint">رنگ موردنظرتان را انتخاب کنید</span>
+                        </div>
+                        <div class="d-flex align-items gap-5px overflow-x-auto colors">
+                            {% for color in product.colors | selectattr('is_active', '==', True) | sort(attribute='is_primary', reverse=True) %}
+                                <label>
+                                    <input class="color_input" id="color{{ loop.index }}" type="radio" name="color"
+                                           value="{{ color.id }}" {% if color.is_primary %} checked {% endif %}>
+                                    <div class="input-radio">
+                                        <div class="color-box" style="background: {{ color.color.hex }}"></div>
+                                        <i class="fa-solid fa-check "></i>
+                                    </div>
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="add-to-cart">
+                        <div style="padding: 10px 10px">
+                            <div class="d-flex price-wrapper"><span class="d-flex gap-5px align-items">رنگ: <div
+                                    class="color-in-form color-box color-contrast-text"></div></span>
+                                <div>
+                                    <span class="product-price-caption">قیمت محصول</span>
+                                    <h5 class="price main-price">{{ product.price }}</h5>
+                                    {% if product.old_price != None and product.old_price > product.price %}
+                                        <span style="float: left"
+                                              class="old-price price font-18">{{ product.old_price }}</span>
+                                        <div class="title-add-to-cart">
+                                            <div class="discount_percentage">
+                                                <span id="percentage">
+                                                    <span>%</span>
+                                                    <span>{{ product.get_discount_percentage() }}</span>
+                                                    <span>تخفیف</span>
+                                                </span>
+                                                <span id="in-cart-item">در سبد خرید شما</span>
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <span class="color-quantity text-red font-15"></span>
+                        </div>
+                        <button class="form-btn add-to-cart-btn" type="submit">افزودن به سبد خرید</button>
+                    </div>
+                </form>
+            {% else %}
+                <div class="product-unavailable">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span>این محصول در حال حاضر ناموجود است</span>
+                </div>
+            {% endif %}
+            <div class="product-highlights" aria-label="ویژگی‌های خرید">
+                <span><i class="fa-solid fa-palette"></i> انتخاب رنگ</span>
+                <span><i class="fa-solid fa-box-open"></i> بررسی موجودی</span>
+                <span><i class="fa-solid fa-heart"></i> ذخیره در علاقه‌مندی‌ها</span>
+            </div>
+        </div>
+
+    </div>
+    <section class="products-container related-products" aria-labelledby="related-products-title" {% if similar_products %}data-product-shelf{% endif %}>
+            <div class="related-products-heading">
+                <div>
+                    <span class="related-products-eyebrow"><i class="fa-solid fa-wand-magic-sparkles"></i> پیشنهاد برای شما</span>
+                    <h2 id="related-products-title">محصولات مشابه</h2>
+                    <p>محصولاتی که نامشان با «{{ similar_prefix }}» شروع می‌شود</p>
+                </div>
+                <div class="related-products-controls">
+                    <span class="related-products-count">
+                        <i class="fa-solid fa-layer-group"></i>
+                        {{ similar_products|length }} محصول
+                    </span>
+                    {% if similar_products %}
+                        <div class="related-products-arrows">
+                            <button class="related-products-scroll" type="button" data-direction="previous" aria-label="محصول قبلی">
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                            <button class="related-products-scroll" type="button" data-direction="next" aria-label="محصول بعدی">
+                                <i class="fa-solid fa-arrow-left"></i>
+                            </button>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% if similar_products %}
+                <div class="related-products-track" tabindex="0" aria-label="فهرست افقی محصولات مشابه">
+                    {% for product in similar_products %}
+                        {% include 'part/product.html' %}
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="related-products-empty">
+                    <i class="fa-solid fa-box-open"></i>
+                    <span>فعلاً محصول دیگری با ابتدای نام مشابه پیدا نشد.</span>
+                </div>
+            {% endif %}
+    </section>
+    <section class="products-container related-products price-related-products" aria-labelledby="price-related-products-title" {% if similar_price_products %}data-product-shelf{% endif %}>
+            <div class="related-products-heading">
+                <div>
+                    <span class="related-products-eyebrow"><i class="fa-solid fa-tags"></i> در محدودهٔ بودجهٔ شما</span>
+                    <h2 id="price-related-products-title">محصولات با قیمت مشابه</h2>
+                    <p>
+                        از <span class="PERSIAN">{{ similar_price_min }}</span>
+                        تا <span class="PERSIAN">{{ similar_price_max }}</span> تومان
+                    </p>
+                </div>
+                <div class="related-products-controls">
+                    <span class="related-products-count">
+                        <i class="fa-solid fa-layer-group"></i>
+                        {{ similar_price_products|length }} محصول
+                    </span>
+                    {% if similar_price_products %}
+                        <div class="related-products-arrows">
+                            <button class="related-products-scroll" type="button" data-direction="previous" aria-label="محصول قبلی">
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                            <button class="related-products-scroll" type="button" data-direction="next" aria-label="محصول بعدی">
+                                <i class="fa-solid fa-arrow-left"></i>
+                            </button>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% if similar_price_products %}
+                <div class="related-products-track" tabindex="0" aria-label="فهرست افقی محصولات با قیمت مشابه">
+                    {% for product in similar_price_products %}
+                        {% include 'part/product.html' %}
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="related-products-empty">
+                    <i class="fa-solid fa-tags"></i>
+                    <span>محصول دیگری در این بازهٔ قیمتی موجود نیست.</span>
+                </div>
+            {% endif %}
+    </section>
+    <div class="box product-comments" id="comments">
+        <div class="comments-header">
+            <div class="comments-heading">
+                <span class="comments-eyebrow"><i class="fa-solid fa-comments"></i> تجربه‌های کاربران</span>
+                <h3>نظرات کاربران</h3>
+                <p>دیدگاه‌ها و پاسخ‌ها دربارهٔ این محصول</p>
+            </div>
+            {% if current_user.is_authenticated %}
+                <button
+                        type="button"
+                        class="new-comment-toggle"
+                        aria-label="ثبت دیدگاه"
+                        aria-expanded="false"
+                        aria-controls="new-comment-dialog"
+                        title="ثبت دیدگاه">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>ثبت دیدگاه</span>
+                </button>
+            {% endif %}
+        </div>
+        {% macro render_comment(comment) %}
+            {% set user_reaction = namespace(status=None) %}
+            {% for response in comment.comment_responses %}
+                {% if current_user.is_authenticated and response.user_id == current_user.id %}
+                    {% set user_reaction.status = response.status %}
+                {% endif %}
+            {% endfor %}
+            <div class="comment-thread">
+                <article class="comment-box" data-comment-id="{{ comment.id }}">
+                    <div class="comment-expanded-title" hidden></div>
+                    <div class="profile-header {% if current_user.is_authenticated and comment.user_id == current_user.id %}has-owner-menu{% endif %}">
+                        <div class="comment-author">
+                            <span class="comment-avatar"><i class="fa-solid fa-user"></i></span>
+                            <span class="comment-author-name">{% if comment.user and comment.user.full_name %}{{ comment.user.full_name }}{% else %}ناشناس{% endif %}</span>
+                        </div>
+                        {% if current_user.is_authenticated and comment.user_id == current_user.id %}
+                            <div class="comment-menu">
+                                <button class="comment-menu-toggle" type="button" aria-label="عملیات دیدگاه" aria-expanded="false">
+                                    <i class="fa-solid fa-ellipsis-vertical"></i>
+                                </button>
+                                <div class="comment-menu-options" hidden>
+                                    <button type="button" class="comment-edit-toggle"><i class="fa-solid fa-pen"></i> ویرایش دیدگاه</button>
+                                    <button type="button" class="comment-delete"><i class="fa-solid fa-trash"></i> حذف دیدگاه</button>
+                                </div>
+                            </div>
+                        {% endif %}
+                        <div class="like-or-dislike">
+                            <button
+                                    type="button"
+                                    class="reaction-btn {% if user_reaction.status == 'like' %}active{% endif %}"
+                                    data-status="like"
+                                    aria-pressed="{{ 'true' if user_reaction.status == 'like' else 'false' }}"
+                                    {% if not current_user.is_authenticated %}disabled title="برای ثبت واکنش وارد حساب کاربری شوید"{% endif %}>
+                                <i class="fa-solid fa-thumbs-up"></i>
+                                <span class="reaction-count">{{ comment.comment_responses|selectattr('status', '==', 'like')|list|length }}</span>
+                            </button>
+                            <button
+                                    type="button"
+                                    class="reaction-btn {% if user_reaction.status == 'dislike' %}active{% endif %}"
+                                    data-status="dislike"
+                                    aria-pressed="{{ 'true' if user_reaction.status == 'dislike' else 'false' }}"
+                                    {% if not current_user.is_authenticated %}disabled title="برای ثبت واکنش وارد حساب کاربری شوید"{% endif %}>
+                                <i class="fa-solid fa-thumbs-down"></i>
+                                <span class="reaction-count">{{ comment.comment_responses|selectattr('status', '==', 'dislike')|list|length }}</span>
+                            </button>
+                            <button
+                                    type="button"
+                                    class="comment-expand-toggle"
+                                    aria-label="نمایش کامل دیدگاه و پاسخ‌ها"
+                                    title="نمایش کامل دیدگاه و پاسخ‌ها">
+                                <i class="fa-solid fa-up-right-and-down-left-from-center"></i>
+                            </button>
+                        </div>
+                    </div>
+                    {% if comment.parent_id %}
+                        <div class="comment-reply-context">
+                            <span class="comment-reply-badge"><i class="fa-solid fa-reply"></i> پاسخ به دیدگاه</span>
+                            <span>برای {% if comment.parent.user and comment.parent.user.full_name %}{{ comment.parent.user.full_name }}{% else %}ناشناس{% endif %}</span>
+                        </div>
+                    {% endif %}
+                    <div class="text-container">
+                        <p class="comment-text">{{ comment.text }}</p>
+                        {% if current_user.is_authenticated %}
+                            <button class="comment-reply-toggle" type="button" aria-expanded="false">
+                                <i class="fa-solid fa-reply"></i>
+                                پاسخ
+                            </button>
+                            <form
+                                    class="comment-reply-form"
+                                    action="{{ url_for('user.reply_to_comment', product_id=product.id, comment_id=comment.id) }}"
+                                    method="post"
+                                    hidden>
+                                <label for="reply-text-{{ comment.id }}">پاسخ شما</label>
+                                <textarea id="reply-text-{{ comment.id }}" name="reply_text" rows="3" maxlength="2000" placeholder="پاسخ خود را بنویسید..." required></textarea>
+                                <div class="comment-reply-actions">
+                                    <button type="submit" class="form-btn2"><i class="fa-solid fa-paper-plane"></i> ارسال پاسخ</button>
+                                    <button type="button" class="simple-btn comment-reply-cancel">انصراف</button>
+                                </div>
+                            </form>
+                        {% endif %}
+                        {% if current_user.is_authenticated and comment.user_id == current_user.id %}
+                            <form class="comment-edit-form" hidden>
+                                <textarea name="text" required maxlength="2000">{{ comment.text }}</textarea>
+                                <div class="comment-edit-actions">
+                                    <button type="submit" class="simple-btn">ذخیره</button>
+                                    <button type="button" class="simple-btn comment-edit-cancel">انصراف</button>
+                                </div>
+                            </form>
+                        {% endif %}
+                    </div>
+                    {% if comment.replies %}
+                        <div class="comment-thread-replies">
+                            {% set replies_count = comment.replies|length %}
+                            <div class="comment-replies-list">
+                                {% for reply in comment.replies %}
+                                    <div class="comment-extra-reply" {% if loop.index > 1 %}hidden{% endif %}>
+                                        {{ render_comment(reply) }}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            {% if replies_count > 1 %}
+                                <div class="comment-replies-footer">
+                                    <button
+                                            class="comment-show-more-replies"
+                                            type="button"
+                                            aria-expanded="false"
+                                            data-more-count="{{ replies_count - 1 }}">
+                                        <i class="fa-solid fa-chevron-down"></i>
+                                        <span>مشاهده پاسخ‌های بیشتر ({{ replies_count - 1 }})</span>
+                                    </button>
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </article>
+            </div>
+        {% endmacro %}
+
+        {% set top_level_comments = product.comments|selectattr('parent_id', 'none')|list %}
+        {% if top_level_comments %}
+            <div class="comments-grid">
+            {% for comment in top_level_comments %}
+                {{ render_comment(comment) }}
+            {% endfor %}
+            </div>
+        {% else %}
+            <p class="comments-empty">هنوز دیدگاهی ثبت نشده است. اولین دیدگاه را شما بنویسید.</p>
+        {% endif %}
+        {% if current_user.is_authenticated %}
+            <dialog class="new-comment-dialog" id="new-comment-dialog" aria-labelledby="new-comment-title">
+                <div class="new-comment-dialog-header">
+                    <div class="new-comment-dialog-heading">
+                        <span class="new-comment-dialog-icon"><i class="fa-solid fa-comment-dots"></i></span>
+                        <div>
+                            <h3 id="new-comment-title">ثبت دیدگاه</h3>
+                            <p>نظر شما دربارهٔ «{{ product.name }}» چیست؟</p>
+                        </div>
+                    </div>
+                    <button class="new-comment-dialog-close" type="button" aria-label="بستن پنجره">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <form class="new-comment-form" id="new-comment-form" action="{{ url_for('user.new_comment', product_id=product.id) }}" method="post">
+                    <label for="text-comment">دیدگاه شما</label>
+                    <textarea id="text-comment" name="text_comment" rows="5" maxlength="2000" placeholder="تجربه یا پرسش خود را دربارهٔ این محصول بنویسید..." required></textarea>
+                    <div class="new-comment-dialog-actions">
+                        <button class="simple-btn new-comment-cancel" type="button">انصراف</button>
+                        <button class="form-btn2" type="submit"><i class="fa-solid fa-paper-plane"></i> ثبت دیدگاه</button>
+                    </div>
+                </form>
+            </dialog>
+        {% else %}
+            <a class="comment-login-prompt" href="{{ url_for('user.login', next_page=url_for('general.product', product_id=product.id, _anchor='comments')) }}">برای ثبت دیدگاه یا واکنش وارد حساب کاربری شوید</a>
+        {% endif %}
+
+        <dialog class="comment-delete-dialog" aria-labelledby="comment-delete-title">
+            <div class="comment-delete-dialog-icon"><i class="fa-solid fa-trash"></i></div>
+            <h3 id="comment-delete-title">حذف دیدگاه</h3>
+            <p>از حذف این دیدگاه مطمئن هستید؟ این عملیات قابل بازگشت نیست.</p>
+            <div class="comment-delete-dialog-actions">
+                <button type="button" class="simple-btn comment-delete-cancel">انصراف</button>
+                <button type="button" class="simple-btn red-btn comment-delete-confirm">بله، حذف شود</button>
+            </div>
+        </dialog>
+    </div>
+    </div>
+
+    <script type="module">
+        import {Eggy} from '{{ url_for('static', filename='js/eggy.js') }}';
+
+        document.querySelectorAll('[data-product-shelf]').forEach(shelf => {
+            const track = shelf.querySelector('.related-products-track')
+            const arrows = shelf.querySelector('.related-products-arrows')
+            if (!track || !arrows) return
+            const cards = track.querySelectorAll('.product-card')
+
+            const updateArrowState = () => {
+                const canScroll = track.scrollWidth > track.clientWidth + 1
+                arrows.querySelectorAll('button').forEach(button => {
+                    button.disabled = !canScroll
+                })
+            }
+
+            shelf.querySelectorAll('.related-products-scroll').forEach(button => {
+                button.addEventListener('click', () => {
+                    const firstCard = cards[0]
+                    const gap = parseFloat(getComputedStyle(track).columnGap) || 0
+                    const distance = firstCard.getBoundingClientRect().width + gap
+                    track.scrollBy({
+                        left: button.dataset.direction === 'next' ? -distance : distance,
+                        behavior: 'smooth'
+                    })
+                })
+            })
+
+            updateArrowState()
+            window.addEventListener('resize', updateArrowState)
+        })
+
+        // product images
+        const next_image_buttons = document.querySelectorAll('.next_image_btn')
+        const images = document.querySelectorAll('.product-image')
+
+        next_image_buttons.forEach(button => {
+            button.addEventListener('click', () => {
+                const data_target = button.getAttribute('data-target')
+                const image = document.getElementById('image-' + data_target)
+                images.forEach(image => {
+                    image.classList.remove('active')
+                });
+                image.classList.add('active')
+                next_image_buttons.forEach(button => {
+                    button.classList.remove('active')
+                });
+                button.classList.add('active')
+            });
+        });
+        // color
+        const color_inputs = document.querySelectorAll('input.color_input')
+        const add_to_cart_btn = document.querySelector('.add-to-cart-btn')
+        const color_quantity_span = document.querySelector('.color-quantity')
+        const first_color = document.querySelector('input[type=radio]:checked')
+        const color_in_form = document.querySelector('.color-in-form')
+        const percentage = document.getElementById('percentage')
+        const in_cart_item = document.getElementById('in-cart-item')
+        const old_price = document.querySelector('.old-price')
+        const main_price = document.querySelector('.main-price')
+        const addToFavoriteBtn = document.getElementById('add-to-favorite');
+        const addFavoriteSpan = document.querySelector('#add-to-favorite > span')
+
+        async function color_handler(input) {
+            const color_id = input.value
+
+            const response = await fetch(`/product/{{ product.id }}/get_color/${color_id}`)
+            const data = await response.json()
+            console.log(data)
+
+            color_in_form.className = `color-in-form color-box color-contrast-text`
+            color_in_form.style.background = data.color_hex
+            color_in_form.textContent = data.color_name
+            setColorTextContrast(color_in_form, data.color_hex)
+
+            if (data.favorite) {
+                addToFavoriteBtn.classList.add('active')
+                addFavoriteSpan.textContent = 'حذف از علاقه مندی'
+            } else {
+                addToFavoriteBtn.classList.remove('active')
+                addFavoriteSpan.textContent = 'افزودن به علاقه مندی'
+            }
+
+            if (data.quantity === 0) {
+                add_to_cart_btn.textContent = 'رنگ ناموجود'
+                add_to_cart_btn.type = 'button'
+                add_to_cart_btn.classList.add('non-existent')
+            } else {
+                add_to_cart_btn.textContent = 'افزودن به سبد خرید'
+                add_to_cart_btn.type = 'submit'
+                add_to_cart_btn.classList.remove('non-existent')
+            }
+            if (data.quantity <= 3 && data.quantity !== 0) {
+                color_quantity_span.innerHTML = ` <i class="fa-solid fa-fire"></i> تنها ${data.quantity} عدد در انبار باقی مانده `
+            } else {
+                color_quantity_span.textContent = ''
+            }
+            if (percentage && in_cart_item) {
+                if (data.cart_item.True) {
+                    percentage.style.display = 'none'
+                    in_cart_item.style.display = 'block';
+                } else {
+                    in_cart_item.style.display = 'none'
+                    percentage.style.display = 'block'
+                }
+            }
+        }
+
+        if (first_color) color_handler(first_color)
+
+        color_inputs.forEach(input => {
+            input.addEventListener('change', async function () {
+                await color_handler(input)
+            });
+        });
+
+        // add-favorite-btn
+
+        addToFavoriteBtn.addEventListener('click', async () => {
+            const selectedColor = document.querySelector('.colors input[name="color"]:checked');
+            const response = await fetch('/toggle-favorite', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    product_id: {{ product.id }},
+                    color_id: selectedColor.value
+                })
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                if (data.favorite) {
+                    addToFavoriteBtn.classList.add('active')
+                    addFavoriteSpan.textContent = 'حذف از علاقه مندی'
+
+                } else {
+                    addToFavoriteBtn.classList.remove('active')
+                    addFavoriteSpan.textContent = 'افزودن به علاقه مندی'
+                }
+
+                await Eggy({
+                    'title': 'موفق',
+                    'message': data.message,
+                    'type': 'success',
+                })
+            } else {
+                await Eggy({
+                    'title': 'خطا',
+                    'message': data.message,
+                    'type': 'error',
+                })
+            }
+        });
+
+        const commentsGrid = document.querySelector('.comments-grid')
+        const commentThreads = commentsGrid
+            ? Array.from(commentsGrid.querySelectorAll(':scope > .comment-thread'))
+            : []
+        const newCommentToggle = document.querySelector('.new-comment-toggle')
+        const newCommentDialog = document.querySelector('.new-comment-dialog')
+        const newCommentForm = document.querySelector('.new-comment-form')
+        const commentDeleteDialog = document.querySelector('.comment-delete-dialog')
+        const commentDeleteConfirm = commentDeleteDialog.querySelector('.comment-delete-confirm')
+        let commentPendingDeletion = null
+        let expandedCommentThread = null
+        let previousBodyOverflow = ''
+
+        function layoutCommentGrid() {
+            const gridStyles = getComputedStyle(commentsGrid)
+            const rowHeight = parseFloat(gridStyles.gridAutoRows)
+            const rowGap = parseFloat(gridStyles.rowGap)
+
+            commentThreads.forEach(thread => {
+                if (thread.classList.contains('is-expanded')) {
+                    thread.style.gridRowEnd = 'auto'
+                    return
+                }
+
+                const commentBox = thread.querySelector(':scope > .comment-box')
+                const height = commentBox.getBoundingClientRect().height
+                const rowSpan = Math.ceil((height + rowGap) / (rowHeight + rowGap))
+                thread.style.gridRowEnd = `span ${rowSpan}`
+            })
+        }
+
+        if (commentThreads.length) {
+            const commentResizeObserver = new ResizeObserver(() => {
+                requestAnimationFrame(layoutCommentGrid)
+            })
+            commentThreads.forEach(thread => {
+                commentResizeObserver.observe(thread.querySelector(':scope > .comment-box'))
+            })
+            window.addEventListener('resize', layoutCommentGrid)
+            requestAnimationFrame(layoutCommentGrid)
+        }
+
+        if (newCommentToggle && newCommentDialog && newCommentForm) {
+            newCommentToggle.addEventListener('click', () => {
+                newCommentDialog.showModal()
+                newCommentToggle.setAttribute('aria-expanded', 'true')
+                newCommentForm.querySelector('textarea').focus()
+            })
+            newCommentDialog.addEventListener('close', () => {
+                newCommentToggle.setAttribute('aria-expanded', 'false')
+            })
+            newCommentDialog.querySelectorAll('.new-comment-dialog-close, .new-comment-cancel')
+                .forEach(button => button.addEventListener('click', () => newCommentDialog.close()))
+        }
+
+        async function sendCommentAction(url, formData) {
+            const response = await fetch(url, {method: 'POST', body: formData})
+            const data = await response.json()
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || 'انجام عملیات با خطا روبه‌رو شد')
+            }
+            return data
+        }
+
+        const handleCommentClick = async event => {
+            const target = event.target
+            const button = target.closest('button')
+            if (!button) return
+
+            const commentBox = button.closest('.comment-box')
+            if (!commentBox) return
+
+            if (button.classList.contains('comment-expand-toggle')) {
+                const commentThread = commentBox.closest('.comment-thread')
+                if (expandedCommentThread === commentThread) {
+                    closeExpandedCommentThread()
+                    return
+                }
+
+                closeExpandedCommentThread()
+                expandedCommentThread = commentThread
+                previousBodyOverflow = document.body.style.overflow
+                document.body.style.overflow = 'hidden'
+                commentThread.classList.add('is-expanded')
+                layoutCommentGrid()
+                commentThread.querySelectorAll('.comment-extra-reply[hidden]').forEach(reply => {
+                    reply.dataset.hiddenBeforeExpand = 'true'
+                    reply.hidden = false
+                })
+                const title = commentThread.querySelector(':scope > .comment-box > .comment-expanded-title')
+                title.textContent = `دیدگاه: ${commentBox.querySelector('.comment-text').textContent.trim()}`
+                title.title = title.textContent
+                title.hidden = false
+                button.setAttribute('aria-expanded', 'true')
+                button.setAttribute('aria-label', 'بستن بزرگ‌نمایی دیدگاه')
+                button.title = 'بستن بزرگ‌نمایی دیدگاه'
+                button.querySelector('i').className = 'fa-solid fa-down-left-and-up-right-to-center'
+                return
+            }
+
+            if (button.classList.contains('comment-show-more-replies')) {
+                const repliesContainer = button.closest('.comment-thread-replies')
+                const repliesList = repliesContainer.querySelector('.comment-replies-list')
+                const expanded = button.getAttribute('aria-expanded') !== 'true'
+                Array.from(repliesList.children).forEach(replyElement => {
+                    if (replyElement.classList.contains('comment-extra-reply')) {
+                        replyElement.hidden = !expanded
+                    }
+                })
+                button.setAttribute('aria-expanded', String(expanded))
+                button.querySelector('span').textContent = expanded
+                    ? 'بستن پاسخ‌ها'
+                    : `مشاهده پاسخ‌های بیشتر (${button.dataset.moreCount})`
+                button.querySelector('i').className =
+                    `fa-solid ${expanded ? 'fa-chevron-up' : 'fa-chevron-down'}`
+                return
+            }
+
+            if (button.classList.contains('comment-menu-toggle')) {
+                const menu = commentBox.querySelector('.comment-menu-options')
+                menu.hidden = !menu.hidden
+                button.setAttribute('aria-expanded', String(!menu.hidden))
+                return
+            }
+
+            if (button.classList.contains('comment-edit-toggle')) {
+                commentBox.querySelector('.comment-menu-options').hidden = true
+                commentBox.querySelector('.comment-menu-toggle').setAttribute('aria-expanded', 'false')
+                commentBox.querySelector('.comment-text').hidden = true
+                commentBox.querySelector('.comment-edit-form').hidden = false
+                commentBox.querySelector('.comment-edit-form textarea').focus()
+                return
+            }
+
+            if (button.classList.contains('comment-edit-cancel')) {
+                const editForm = commentBox.querySelector('.comment-edit-form')
+                editForm.reset()
+                editForm.hidden = true
+                commentBox.querySelector('.comment-text').hidden = false
+                return
+            }
+
+            if (button.classList.contains('comment-reply-toggle')) {
+                const replyForm = commentBox.querySelector('.comment-reply-form')
+                replyForm.hidden = !replyForm.hidden
+                button.setAttribute('aria-expanded', String(!replyForm.hidden))
+                if (!replyForm.hidden) replyForm.querySelector('textarea').focus()
+                return
+            }
+
+            if (button.classList.contains('comment-reply-cancel')) {
+                const replyForm = commentBox.querySelector('.comment-reply-form')
+                replyForm.reset()
+                replyForm.hidden = true
+                commentBox.querySelector('.comment-reply-toggle').setAttribute('aria-expanded', 'false')
+                return
+            }
+
+            if (button.classList.contains('comment-delete')) {
+                commentPendingDeletion = commentBox
+                commentDeleteDialog.showModal()
+                return
+            }
+
+            if (button.classList.contains('reaction-btn')) {
+                const formData = new FormData()
+                formData.append('status', button.dataset.status)
+                try {
+                    const data = await sendCommentAction(
+                        `/comment/${commentBox.dataset.commentId}/reaction`,
+                        formData
+                    )
+                    document.querySelectorAll('.comment-box[data-comment-id]').forEach(matchingBox => {
+                        if (matchingBox.dataset.commentId !== commentBox.dataset.commentId) return
+                        matchingBox.querySelector('[data-status="like"] .reaction-count').textContent = data.likes
+                        matchingBox.querySelector('[data-status="dislike"] .reaction-count').textContent = data.dislikes
+                        matchingBox.querySelectorAll('.reaction-btn').forEach(reactionButton => {
+                            const active = reactionButton.dataset.status === data.status
+                            reactionButton.classList.toggle('active', active)
+                            reactionButton.setAttribute('aria-pressed', String(active))
+                        })
+                    })
+                } catch (error) {
+                    await Eggy({title: 'خطا', message: error.message, type: 'error'})
+                }
+            }
+        }
+        if (commentsGrid) {
+            commentsGrid.addEventListener('click', handleCommentClick)
+        }
+        function closeExpandedCommentThread() {
+            if (!expandedCommentThread) return
+            expandedCommentThread.querySelectorAll('[data-hidden-before-expand]').forEach(reply => {
+                reply.hidden = true
+                delete reply.dataset.hiddenBeforeExpand
+            })
+            expandedCommentThread.classList.remove('is-expanded')
+            const title = expandedCommentThread.querySelector(':scope > .comment-box > .comment-expanded-title')
+            title.hidden = true
+            title.textContent = ''
+            title.removeAttribute('title')
+            const toggle = expandedCommentThread.querySelector(':scope > .comment-box .comment-expand-toggle')
+            toggle.setAttribute('aria-expanded', 'false')
+            toggle.setAttribute('aria-label', 'نمایش کامل دیدگاه و پاسخ‌ها')
+            toggle.title = 'نمایش کامل دیدگاه و پاسخ‌ها'
+            toggle.querySelector('i').className = 'fa-solid fa-up-right-and-down-left-from-center'
+            expandedCommentThread = null
+            document.body.style.overflow = previousBodyOverflow
+            layoutCommentGrid()
+        }
+
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') closeExpandedCommentThread()
+        })
+
+        commentDeleteDialog.querySelector('.comment-delete-cancel').addEventListener('click', () => {
+            commentDeleteDialog.close()
+            commentPendingDeletion = null
+        })
+
+        commentDeleteDialog.addEventListener('click', event => {
+            if (event.target === commentDeleteDialog) {
+                commentDeleteDialog.close()
+                commentPendingDeletion = null
+            }
+        })
+
+        commentDeleteConfirm.addEventListener('click', async () => {
+            if (!commentPendingDeletion) return
+            commentDeleteConfirm.disabled = true
+            try {
+                await sendCommentAction(
+                    `/comment/${commentPendingDeletion.dataset.commentId}/delete`,
+                    new FormData()
+                )
+                window.location.reload()
+            } catch (error) {
+                await Eggy({title: 'خطا', message: error.message, type: 'error'})
+            } finally {
+                commentDeleteConfirm.disabled = false
+            }
+        })
+
+        const handleCommentSubmit = async event => {
+            const editForm = event.target.closest('.comment-edit-form')
+            if (!editForm) return
+            event.preventDefault()
+
+            const commentBox = editForm.closest('.comment-box')
+            try {
+                const data = await sendCommentAction(
+                    `/comment/${commentBox.dataset.commentId}/edit`,
+                    new FormData(editForm)
+                )
+                document.querySelectorAll('.comment-box[data-comment-id]').forEach(matchingBox => {
+                    if (matchingBox.dataset.commentId !== commentBox.dataset.commentId) return
+                    const commentText = matchingBox.querySelector('.comment-text')
+                    commentText.textContent = data.text
+                    commentText.hidden = false
+                    const matchingEditForm = matchingBox.querySelector('.comment-edit-form')
+                    if (matchingEditForm) {
+                        matchingEditForm.querySelector('textarea').value = data.text
+                        matchingEditForm.hidden = true
+                    }
+                })
+                const expandedRootComment = expandedCommentThread &&
+                    expandedCommentThread.querySelector(':scope > .comment-box')
+                if (expandedRootComment && expandedRootComment.dataset.commentId === commentBox.dataset.commentId) {
+                    const titleText = data.text.trim() ? `دیدگاه: ${data.text.trim()}` : 'دیدگاه'
+                    const title = expandedRootComment.querySelector('.comment-expanded-title')
+                    title.textContent = titleText
+                    title.title = titleText
+                }
+            } catch (error) {
+                await Eggy({title: 'خطا', message: error.message, type: 'error'})
+            }
+        }
+        if (commentsGrid) {
+            commentsGrid.addEventListener('submit', handleCommentSubmit)
+        }
+
+
+    </script>
+{% endblock %}

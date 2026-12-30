@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block header %}
+    <title>ورورد به حساب کاربری</title>
+{% endblock %}
+
+{% block body %}
+    <div class="box login">
+        <form action="#" method="post">
+            <h3>ورود به لیرامود</h3>
+            <input type="hidden" name="next_page" value="{{ request.args.get('next_page') }}">
+            <input type="email" name="email" placeholder="ایمیل">
+            <input type="password" name="password" placeholder="رمز عبور">
+            <button type="submit" class="form-btn">ورود</button>
+            <div style="margin-top: 10px; justify-content: space-between" class="d-flex">
+                <div><label>حساب ندارم! </label><a class="blue-text text-decoration-underline" href="/register"> ثبت نام </a></div>
+                <a href="/login/forget-password" class="blue-text font-13">فراموشی رمز عبور؟</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}

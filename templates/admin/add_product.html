@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block header %}
+    <title>افزودن محصول</title>
+{% endblock %}
+
+{% block body %}
+    <div class="admin account">
+        {% include 'part/account_menu.html' %}
+        <main class="account-content box add_product">
+            <form action="{{ url_for('admin.add_product') }}" method="post" enctype="multipart/form-data">
+                <header class="add-product-header">
+                    <h1>افزودن محصول جدید</h1>
+                    <p>اطلاعات محصول، رنگ و تصویر اصلی آن را وارد کنید.</p>
+                </header>
+
+                <section class="add-product-section">
+                    <h2>اطلاعات محصول</h2>
+                    <div class="add-product-fields">
+                        <label>
+                            نام محصول
+                            <input type="text" name="name" placeholder="مثلا: کیف دستی" required>
+                        </label>
+                        <label>
+                            قیمت محصول (تومان)
+                            <input type="number" name="price" min="1" step="1" placeholder="قیمت به تومان" required>
+                        </label>
+                    </div>
+                    <label class="add-product-description">
+                        توضیحات محصول
+                        <textarea name="description" rows="4" placeholder="توضیحات تکمیلی محصول (اختیاری)"></textarea>
+                    </label>
+                </section>
+
+                <section class="add-product-section">
+                    <div class="add-product-section-heading">
+                        <div>
+                            <h2>رنگ و موجودی</h2>
+                            <p>حداقل یک رنگ برای محصول انتخاب کنید.</p>
+                        </div>
+                        <a class="add-product-new-color" href="{{ url_for('admin.colors') }}">
+                            <i class="fa-solid fa-plus"></i>
+                            افزودن رنگ جدید
+                        </a>
+                    </div>
+                    {% if colors %}
+                        <div class="add-product-colors">
+                            {% for color in colors %}
+                                <div class="add-product-color">
+                                    <label class="add-product-color-name" for="color-{{ color.id }}">
+                                        <input type="checkbox" id="color-{{ color.id }}" value="{{ color.id }}" name="selected_color">
+                                        <span class="add-product-swatch" style="--color-swatch: {{ color.hex }}"></span>
+                                        <span>{{ color.name }}</span>
+                                    </label>
+                                    <label class="add-product-quantity" for="quantity-{{ color.id }}">
+                                        موجودی
+                                        <input type="number" id="quantity-{{ color.id }}" name="color-quantity-{{ color.id }}" value="1" min="0" step="1">
+                                    </label>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="add-product-empty-colors">هنوز رنگی ثبت نشده است؛ ابتدا یک رنگ جدید اضافه کنید.</p>
+                    {% endif %}
+                </section>
+
+                <section class="add-product-section">
+                    <h2>تصاویر محصول</h2>
+                    <label class="add-product-upload" for="cover">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <span class="add-product-upload-title">برای انتخاب یک یا چند تصویر کلیک کنید</span>
+                        <span class="add-product-upload-hint">اولین تصویر انتخاب‌شده به‌عنوان تصویر اصلی ثبت می‌شود.</span>
+                        <input type="file" id="cover" name="cover" accept="image/*" multiple required>
+                        <div class="add-product-previews" aria-live="polite"></div>
+                    </label>
+                </section>
+
+                <button class="form-btn add-product-submit" type="submit">ایجاد محصول</button>
+            </form>
+        </main>
+    </div>
+
+    <script>
+        const coverInput = document.querySelector('#cover')
+        const coverPreviews = document.querySelector('.add-product-previews')
+        let previewUrls = []
+
+        coverInput.addEventListener('change', () => {
+            previewUrls.forEach(url => URL.revokeObjectURL(url))
+            previewUrls = []
+            coverPreviews.replaceChildren()
+
+            Array.from(coverInput.files).forEach((file, index) => {
+                const previewUrl = URL.createObjectURL(file)
+                previewUrls.push(previewUrl)
+
+                const preview = document.createElement('div')
+                preview.className = 'add-product-preview-item'
+
+                const image = document.createElement('img')
+                image.src = previewUrl
+                image.alt = `پیش‌نمایش ${file.name}`
+                preview.append(image)
+
+                const label = document.createElement('span')
+                label.textContent = index === 0 ? `تصویر اصلی - ${file.name}` : file.name
+                preview.append(label)
+                coverPreviews.append(preview)
+            })
+        })
+    </script>
+{% endblock %}

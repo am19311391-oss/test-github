@@ -1,0 +1,249 @@
+{% extends 'base.html' %}
+
+{% block header %}
+    <title>جستجوی محصولات{% if query %} - {{ query }}{% endif %}</title>
+{% endblock %}
+
+{% block body %}
+    {% include 'part/header.html' %}
+    {% set products_quantity = products | length %}
+
+    <main class="search-results-layout">
+        <aside class="search-filters" aria-labelledby="search-filters-title">
+            <div class="search-filters-heading">
+                <h2 id="search-filters-title"><i class="fa-solid fa-sliders"></i> فیلتر محصولات</h2>
+                <button class="search-filter-clear" type="button">پاک‌کردن فیلترها</button>
+            </div>
+            <form method="get" action="{{ url_for('general.search') }}" class="search-filter-form">
+                <input type="hidden" name="q" value="{{ query }}">
+
+                <fieldset class="search-filter-group">
+                    <legend>محدودهٔ قیمت (تومان)</legend>
+                    <div class="search-price-fields">
+                        <label>از
+                            <input class="price" type="text" name="min_price" min="{{ lowest_price }}" max="{{ highest_price }}" inputmode="numeric" value="{{ min_price }}" placeholder="حداقل">
+                        </label>
+                        <label>تا
+                            <input class="price" type="text" name="max_price" min="{{ lowest_price }}" max="{{ highest_price }}" inputmode="numeric" value="{{ max_price }}" placeholder="حداکثر">
+                        </label>
+                    </div>
+                    <div class="search-price-slider" dir="rtl" aria-label="انتخاب بازه قیمت">
+                        <div class="search-price-slider-track"></div>
+                        <input class="search-price-range search-price-range-min" type="range"
+                               min="{{ lowest_price }}" max="{{ highest_price }}" step="1" value="{{ min_price if min_price else lowest_price }}"
+                               aria-label="کمترین قیمت">
+                        <input class="search-price-range search-price-range-max" type="range"
+                               min="{{ lowest_price }}" max="{{ highest_price }}" step="1" value="{{ max_price if max_price else highest_price }}"
+                               aria-label="بیشترین قیمت">
+                        <output class="search-price-value search-price-value-min" aria-live="polite"></output>
+                        <output class="search-price-value search-price-value-max" aria-live="polite"></output>
+                    </div>
+                </fieldset>
+
+                <fieldset class="search-filter-group search-color-options">
+                    <legend>رنگ</legend>
+                    {% if available_colors %}
+                        {% for color in available_colors %}
+                            <label class="search-color-option">
+                                <input type="checkbox" name="color" value="{{ color.id }}" {% if color.id in selected_colors %}checked{% endif %}>
+                                <span class="search-color-swatch" style="--filter-color: {{ color.hex }}" aria-hidden="true"></span>
+                                <span>{{ color.name }}</span>
+                            </label>
+                        {% endfor %}
+                    {% else %}
+                        <p class="search-filter-empty">رنگی برای فیلتر موجود نیست.</p>
+                    {% endif %}
+                </fieldset>
+
+                <fieldset class="search-filter-group search-check-options">
+                    <legend>ویژگی‌ها</legend>
+                    <label><input type="checkbox" name="in_stock" value="1" {% if in_stock %}checked{% endif %}> فقط کالاهای موجود</label>
+                    <label><input type="checkbox" name="discounted" value="1" {% if discounted %}checked{% endif %}> فقط کالاهای تخفیف‌دار</label>
+                </fieldset>
+
+                <button class="search-filter-submit" type="submit"><i class="fa-solid fa-filter"></i> اعمال فیلتر</button>
+            </form>
+        </aside>
+
+        <section class="products-container search-products" aria-label="نتایج جستجو">
+            <div class="search-results-count" id="search-results-count" aria-live="polite"><span class="PERSIAN">{{ products_quantity }}</span> کالای یافت‌شده</div>
+            <div id="search-results-content" aria-busy="false">
+                {% if products_quantity > 0 %}
+                    <div class="products-grid">
+                        {% for product in products %}
+                            {% include 'part/product.html' %}
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="search-no-results">
+                        <img class="non-existent" src="{{ url_for('static', filename='them_image/product.png') }}" alt="">
+                        <h2>محصولی با این فیلترها پیدا نشد</h2>
+                        <p>فیلترها را تغییر دهید یا پاک کنید.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const searchFilterForm = document.querySelector('.search-filter-form')
+        const searchResultsCount = document.getElementById('search-results-count')
+        const searchResultsContent = document.getElementById('search-results-content')
+        const searchFilterSubmit = searchFilterForm.querySelector('[type="submit"]')
+        const searchFiltersPanel = document.querySelector('.search-filters')
+        const siteHeader = document.querySelector('header')
+
+        function positionSearchFiltersBelowHeader() {
+            if (!siteHeader || window.matchMedia('(max-width: 820px)').matches) return
+            searchFiltersPanel.style.setProperty('--search-filter-sticky-top', `${siteHeader.getBoundingClientRect().height + 16}px`)
+        }
+
+        positionSearchFiltersBelowHeader()
+        window.addEventListener('resize', positionSearchFiltersBelowHeader)
+        const minPriceInput = searchFilterForm.elements.min_price
+        const maxPriceInput = searchFilterForm.elements.max_price
+        const minPriceRange = searchFilterForm.querySelector('.search-price-range-min')
+        const maxPriceRange = searchFilterForm.querySelector('.search-price-range-max')
+        const priceSlider = searchFilterForm.querySelector('.search-price-slider')
+        const minPriceLabel = searchFilterForm.querySelector('.search-price-value-min')
+        const maxPriceLabel = searchFilterForm.querySelector('.search-price-value-max')
+
+        function parsePrice(value) {
+            const latinDigits = String(value).replace(/[۰-۹]/g, digit => '۰۱۲۳۴۵۶۷۸۹'.indexOf(digit))
+                .replace(/[٠-٩]/g, digit => '٠١٢٣٤٥٦٧٨٩'.indexOf(digit))
+                .replace(/\D/g, '')
+            return latinDigits ? Number(latinDigits) : null
+        }
+
+        function displayPrice(value) {
+            return Number(value).toLocaleString('fa-IR')
+        }
+
+        function syncPriceRanges(source, preserveInput = null) {
+            let min = Number(minPriceRange.value)
+            let max = Number(maxPriceRange.value)
+            if (source === minPriceRange && min > max) max = min
+            if (source === maxPriceRange && max < min) min = max
+            minPriceRange.value = min
+            maxPriceRange.value = max
+            if (preserveInput !== minPriceInput) minPriceInput.value = displayPrice(min)
+            if (preserveInput !== maxPriceInput) maxPriceInput.value = displayPrice(max)
+            const minPosition = ((min - Number(minPriceRange.min)) / Math.max(1, Number(minPriceRange.max) - Number(minPriceRange.min))) * 100
+            const maxPosition = ((max - Number(maxPriceRange.min)) / Math.max(1, Number(maxPriceRange.max) - Number(maxPriceRange.min))) * 100
+            minPriceLabel.textContent = displayPrice(min)
+            maxPriceLabel.textContent = displayPrice(max)
+            minPriceLabel.style.left = `${100 - minPosition}%`
+            maxPriceLabel.style.left = `${100 - maxPosition}%`
+            searchFilterForm.querySelector('.search-price-slider-track').style.background =
+                `linear-gradient(to right, #d6d2c8 0%, #d6d2c8 ${100 - maxPosition}%, var(--gold-color2) ${100 - maxPosition}%, var(--gold-color2) ${100 - minPosition}%, #d6d2c8 ${100 - minPosition}%, #d6d2c8 100%)`
+        }
+
+        function snapPriceRange(range) {
+            const min = Number(range.min)
+            const max = Number(range.max)
+            const current = Number(range.value)
+            const snapped = Math.round(current / 50000) * 50000
+            range.value = Math.min(max, Math.max(min, snapped))
+            syncPriceRanges(range)
+        }
+
+        minPriceRange.addEventListener('input', () => syncPriceRanges(minPriceRange))
+        maxPriceRange.addEventListener('input', () => syncPriceRanges(maxPriceRange))
+        minPriceRange.addEventListener('change', () => snapPriceRange(minPriceRange))
+        maxPriceRange.addEventListener('change', () => snapPriceRange(maxPriceRange))
+        minPriceInput.addEventListener('input', () => {
+            const value = parsePrice(minPriceInput.value)
+            if (value === null) return
+            minPriceRange.value = Math.min(Number(minPriceRange.max), Math.max(Number(minPriceRange.min), value))
+            syncPriceRanges(minPriceRange, minPriceInput)
+        })
+        maxPriceInput.addEventListener('input', () => {
+            const value = parsePrice(maxPriceInput.value)
+            if (value === null) return
+            maxPriceRange.value = Math.min(Number(maxPriceRange.max), Math.max(Number(maxPriceRange.min), value))
+            syncPriceRanges(maxPriceRange, maxPriceInput)
+        })
+        minPriceInput.addEventListener('change', () => {
+            const value = parsePrice(minPriceInput.value)
+            if (value === null) minPriceInput.value = displayPrice(minPriceRange.value)
+            else {
+                minPriceRange.value = Math.min(Number(minPriceRange.max), Math.max(Number(minPriceRange.min), value))
+                snapPriceRange(minPriceRange)
+            }
+        })
+        maxPriceInput.addEventListener('change', () => {
+            const value = parsePrice(maxPriceInput.value)
+            if (value === null) maxPriceInput.value = displayPrice(maxPriceRange.value)
+            else {
+                maxPriceRange.value = Math.min(Number(maxPriceRange.max), Math.max(Number(maxPriceRange.min), value))
+                snapPriceRange(maxPriceRange)
+            }
+        })
+        syncPriceRanges()
+
+        async function updateSearchResults(url, addHistory = false) {
+            searchFilterSubmit.disabled = true
+            searchResultsContent.setAttribute('aria-busy', 'true')
+            searchResultsContent.classList.add('is-loading')
+
+            try {
+                const response = await fetch(url, {
+                    headers: {'X-Requested-With': 'XMLHttpRequest'},
+                    credentials: 'same-origin'
+                })
+                if (!response.ok) throw new Error('Search request failed')
+
+                const documentFromResponse = new DOMParser().parseFromString(await response.text(), 'text/html')
+                const nextCount = documentFromResponse.getElementById('search-results-count')
+                const nextContent = documentFromResponse.getElementById('search-results-content')
+                if (!nextCount || !nextContent) throw new Error('Search results are missing')
+
+                searchResultsCount.innerHTML = nextCount.innerHTML
+                searchResultsContent.innerHTML = nextContent.innerHTML
+                window.formatLocalizedContent(searchResultsCount)
+                window.formatLocalizedContent(searchResultsContent)
+                if (addHistory) history.pushState({}, '', url)
+            } catch (error) {
+                searchResultsCount.textContent = 'بارگذاری نتایج انجام نشد؛ دوباره تلاش کنید.'
+            } finally {
+                searchFilterSubmit.disabled = false
+                searchResultsContent.setAttribute('aria-busy', 'false')
+                searchResultsContent.classList.remove('is-loading')
+            }
+        }
+
+        searchFilterForm.addEventListener('submit', event => {
+            event.preventDefault()
+            const params = new URLSearchParams(new FormData(searchFilterForm))
+            for (const name of ['min_price', 'max_price']) {
+                const value = parsePrice(params.get(name))
+                if (value === null) params.delete(name)
+                else params.set(name, String(value))
+            }
+            updateSearchResults(`${searchFilterForm.action}?${params.toString()}`, true)
+        })
+
+        document.querySelector('.search-filter-clear').addEventListener('click', () => {
+            searchFilterForm.reset()
+            minPriceRange.value = minPriceRange.min
+            maxPriceRange.value = maxPriceRange.max
+            syncPriceRanges()
+            const params = new URLSearchParams({q: searchFilterForm.elements.q.value})
+            updateSearchResults(`${searchFilterForm.action}?${params.toString()}`, true)
+        })
+
+        window.addEventListener('popstate', () => {
+            const params = new URLSearchParams(window.location.search)
+            minPriceRange.value = params.get('min_price') || minPriceRange.min
+            maxPriceRange.value = params.get('max_price') || maxPriceRange.max
+            syncPriceRanges()
+            const selectedColors = new Set(params.getAll('color'))
+            searchFilterForm.querySelectorAll('input[name="color"]').forEach(input => {
+                input.checked = selectedColors.has(input.value)
+            })
+            searchFilterForm.elements.in_stock.checked = params.get('in_stock') === '1'
+            searchFilterForm.elements.discounted.checked = params.get('discounted') === '1'
+            updateSearchResults(`${searchFilterForm.action}${window.location.search}`)
+        })
+    </script>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block header %}
+    <title>پنل کاربری</title>
+{% endblock %}
+
+{% block body %}
+
+    {% include 'part/header.html' %}
+
+    <div class='account'>
+        {% include 'part/account_menu.html' %}
+        <div class="account-content box">
+            <div class="account-information">
+                <form action="/account-information/chang" method="post">
+                    <input type="hidden" name="next_page" value="{{ request.args.get('next_page') }}">
+                    <div class="d-flex gap-20px flex-wrap">
+                        <label>نام و نام خانوادگی<input type="text" name="full_name"
+                                                        value="{% if current_user.full_name %}{{ current_user.full_name }}{% endif %}"></label>
+                        <label>شماره موبایل<input type="text" name="phone"
+                                                        value="{% if current_user.phone %}{{ current_user.phone }}{% endif %}"></label>
+                    </div>
+                    <label>ایمیل<input type="text" name="email" value="{{ current_user.email }}" disabled></label>
+                    <label>آدرس<textarea name="address" placeholder="مثال: تهران - تهران - خیابان 1 - کوچه 2 - پلاک 3">{% if current_user.address %}{{ current_user.address }}{% endif %}</textarea></label>
+                    <div class="config-password">
+                        <div style="flex-wrap: wrap; justify-content: center" class="d-flex align-items gap-5px"><h4>
+                            تغییر گذرواژه </h4>
+                            <span> (اگر قصد تغییر گذرواژه را ندارید تمام فیلد هارا خالی بگذارید) </span>
+                        </div>
+                        <label>رمزعبور فعلی<input type="password" name="password"></label>
+                        <div class="d-flex flex-wrap gap-20px new-password">
+                            <label>گذرواژه جدید<input type="password" name="new_password"></label>
+                            <label>تایید گذرواژه<input type="password" name="confirm_new_password"></label>
+                        </div>
+                    </div>
+                    <button type="submit" class="form-btn">ذخیره تغییرات</button>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+

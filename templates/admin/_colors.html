@@ -1,0 +1,26 @@
+{% for p_color in product.colors %}
+    <div class="color-container {% if not p_color.is_active %} ban {% endif %}">
+        {% if p_color.is_active %}
+        {% else %}
+            <span> غیرفعال <i class="fa-solid fa-ban"></i> </span>
+        {% endif %}
+        <div class="color-container-grid">
+            <div style="width: 40px; height: 40px; background: {{ p_color.color.hex }}; border-radius: 50%"></div>
+            <div class="d-flex gap-20px align-items">
+                <span>{{ p_color.color.name }}</span>
+                <input type="number" name="color-{{ p_color.id }}-quantity"
+                       value="{{ p_color.quantity }}">
+            </div>
+            <button type="button" p-color-id="{{ p_color.id }}"
+                    class="delete{% if not p_color.is_active %} active {% endif %}">{% if p_color.is_active %}
+                <i class="fa-solid fa-ban"></i>{% else %}<i class="fa-solid fa-check"></i>{% endif %}</button>
+            {% if p_color.is_active %}
+                <label class="primary"><input type="radio" name="is_primary_product_color" value="{{ p_color.id }}"
+                                              class="is_primary_radio" {% if p_color.is_primary %} checked {% endif %}>
+                    <div class="simple-btn is_primary">انتخاب به عنوان رنگ اصلی</div>
+                </label>
+            {% endif %}
+        </div>
+
+    </div>
+{% endfor %}

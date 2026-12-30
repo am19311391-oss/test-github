@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block header %}
+    <title>پنل ادمین</title>
+{% endblock %}
+
+{% block body %}
+
+    <div class="admin account">
+        {% include 'part/account_menu.html' %}
+        <div class="account-content box">
+            <div class="detail " style="padding: 0">
+                <h4>خلاصه سفارش ها</h4>
+                <a href="/admin/panel/orders?status=paid" class="order-detail">
+                    <h3>{{ paid_carts }} سفارش پرداخت شده</h3><img
+                        src="{{ url_for('static', filename='them_image/payment.png') }}"></a>
+                <a href="/admin/panel/orders?status=send" class="order-detail">
+                    <h3>{{ send_carts }} سفارش ارسال شده</h3><img
+                        src="{{ url_for('static', filename='them_image/send.png') }}"></a>
+                <a href="/admin/panel/orders?status=rejected" class="order-detail">
+                    <h3>{{ rejected_carts }} سفارش لغو شده</h3><img
+                        src="{{ url_for('static', filename='them_image/cancel_order.png') }}"></a>
+                <a style="text-align: center; padding: 10px 0" class="custom-link" href="/admin/panel/orders"> مشاهده همه ی
+                    سفارش ها <i class="fa-solid fa-arrow-left-long"></i></a>
+            </div>
+        </div>
+    </div>
+{% endblock %}

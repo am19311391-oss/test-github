@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block header %}
+    <title>پنل ادمین</title>
+{% endblock %}
+
+{% block body %}
+
+    <div class="admin account">
+        {% include 'part/account_menu.html' %}
+        <div class="account-content box">
+            <ul class="orders_status d-flex">
+                <li data-status="all">همه
+                    <div class="PERSIAN">{{ all_products_quantity }}</div>
+                </li>
+                <li data-status="out_of_stock">ناموجود
+                    <div class="PERSIAN">{{ out_of_stock_products_quantity }}</div>
+                </li>
+
+            </ul>
+            <table>
+                <thead>
+                <tr>
+                    <th>شماره محصول</th>
+                    <th>نام محصول</th>
+                    <th>عکس</th>
+                    <th>عملیات</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for product in products %}
+                    <tr>
+                        <td data-label="شماره محصول">{{ product.id }}</td>
+                        <td data-label="نام محصول">{{ product.name | truncate(30) }}</td>
+                        <td data-label="عکس"><img width="100px"
+                                                  src="{{ url_for('static', filename = 'cover/' ~ product.get_first_image().id ~ '.jpg') }}">
+                        </td>
+                        <td data-label="عملیات"><a href="/admin/panel/products/{{ product.id }}/detail" class="custom-link">مشاهده جزییات<i
+                                class="fa-solid fa-arrow-left-long"></i></a></td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const ordersStatusTabs = document.querySelectorAll('.orders_status li')
+
+        ordersStatusTabs.forEach(tab => {
+            tab.addEventListener('click', async (e) => {
+                const status = tab.dataset.status;
+
+                window.location.href = `/admin/panel/products?status=${status}`
+                ordersStatusTabs.forEach(tab => tab.classList.remove('active'))
+                document.querySelector(`li[data-status=${status}]`).classList.add('active')
+            });
+        });
+
+        const status = new URLSearchParams(location.search).get("status");
+        if (!status) {
+            ordersStatusTabs[0].classList.add('active')
+        } else {
+            document.querySelector(`li[data-status=${status}]`).classList.add('active')
+            document.querySelector(`li[data-status=${status}]`).scrollIntoView({
+                behavior: "smooth",
+                inline: "center",
+                block: "nearest"
+            });
+        }
+    </script>
+{% endblock %}

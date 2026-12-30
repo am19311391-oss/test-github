@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block header %}
+    <title>ایجاد حساب کاربری</title>
+{% endblock %}
+
+{% block body %}
+
+    <div class="box login">
+        <form action="#" method="post">
+            <h3>کد تایید</h3>
+            <span>کدی به <span class="gold-text">{{ email }}</span> ارسال شد</span>
+            <input type="number" name="code" placeholder="کد 6 رقمی">
+            <button type="submit" class="form-btn">ایجاد حساب</button>
+        </form>
+    </div>
+
+{% endblock %}

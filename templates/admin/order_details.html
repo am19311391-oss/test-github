@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+
+{% block header %}
+    <title>فروشگاه اینترنتی Liramod</title>
+{% endblock %}
+
+{% block body %}
+
+    <div class="order_details">
+        <div class="order_status box">
+            <div class="order-header">
+                <h3 class="status-title">وضعیت سفارش</h3>
+                <div class="cart_status {{ cart.status }}">{{ cart.get_status_persian() }}</div>
+            </div>
+            <div class="steps">
+                <div class="step active">
+                    <div class="logo">
+                        <img src="{{ url_for('static', filename = 'them_image/cart.png') }}">
+                    </div>
+                    <div class="step-circle-container">
+                        <div class="step-circle">
+                            <i class="fa-solid fa-check"></i>
+                        </div>
+                        <span class="status">ثبت سفارش</span>
+                    </div>
+
+                </div>
+                <div class="step {% if cart.status == 'paid' or cart.status == 'send' %} active {% endif %}">
+                    <div class="logo">
+                        <img src="{{ url_for('static', filename = 'them_image/payment.png') }}">
+                    </div>
+                    <div class="step-circle-container">
+                        <div class="step-circle">
+                            <i class="fa-solid fa-check"></i>
+                        </div>
+                        <span class="status">پرداخت شده</span>
+                    </div>
+
+                </div>
+                <div class="step {% if cart.status == 'send' %} active {% endif %}">
+                    <div class="logo send">
+                        <img src="{{ url_for('static', filename = 'them_image/send.png') }}">
+                    </div>
+                    <div class="step-circle-container">
+                        <div class="step-circle">
+                            <i class="fa-solid fa-check"></i>
+                        </div>
+                        <span class="status">ارسال شده</span>
+                    </div>
+
+                </div>
+
+            </div>
+            <div style="max-width: 350px; margin: 20px auto">
+                <form action="#" class="d-flex" method="post">
+                    <select name="status"
+                            style="padding: 0 10px; border-top-left-radius: 0; border-bottom-left-radius: 0">
+                        <option value="paid" {% if cart.status == 'paid' %} selected {% endif %}>پرداخت شده</option>
+                        <option value="send" {% if cart.status == 'send' %} selected {% endif %}>ارسال شده</option>
+                        <option value="rejected" {% if cart.status == 'rejected' %} selected {% endif %}>لغو شده
+                        </option>
+                    </select>
+                    <button class="simple-btn"
+                            style="white-space: nowrap; border-top-right-radius: 0; border-bottom-right-radius: 0"
+                            type="submit">تغییر وضعیت
+                    </button>
+                </form>
+            </div>
+        </div>
+        <div class="main-grid">
+            <div class="order-items box">
+                <div class="order-header">
+                    <h3>محصولات سفارش</h3>
+                </div>
+                <div class="items-container">
+                    {% for item in cart.cart_items %}
+                        <div class="order-item">
+                            <img src="{{ url_for('static', filename = 'cover/' ~ item.product.get_first_image().id ~ '.jpg') }}">
+                            <div class="product-name-wrapper">
+                                <h4 style="margin: 0">{{ item.product.name }}</h4>
+                                <div class="d-flex gap-5px"><span>رنگ: </span>
+                                    <div class="color-contrast-text" style="background: {{ item.color.color.hex }}; padding: 2px 8px ; border-radius: 50px; font-size: 14px">{{ item.color.color.name }}</div>
+                                </div>
+                                <div style="font-size: 15px; opacity: 0.5; margin: 10px 0"><span>تعداد: </span><span
+                                        class="gold-text PERSIAN font-18">{{ item.quantity }}</span></div>
+                                <div class="price-wrapper">
+                                    <span class="price">{{ item.price }}</span>
+                                    {% if item.product.old_price != None and item.product.old_price > item.price %}
+                                        <span class="old-price price">{{ item.product.old_price }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+            </div>
+            <div>
+                <div class="order-information box">
+                    <div class="order-header">
+                        <h3>خلاصه سفارش</h3>
+                    </div>
+                    <div class="detail"><span>مبلغ کل</span>
+                        <span class="price">{{ cart.get_main_total_price() }}</span></div>
+                    {% if cart.get_main_total_price() > cart.total_price() %}
+                        <div class="detail"><span>تخفیف های لحاظ شده</span>
+                            <span class="price">{{ cart.get_main_total_price() - cart.total_price() }}</span></div>
+                    {% endif %}
+                    <div class="detail"><span>هزینه ارسال</span>
+                        <span class="blue-text">رایگان</span></div>
+                    <div class="detail"><strong>{% if cart.status != 'pending' %} مبلغ پرداخت شده{% else %} قابل
+                        پرداخت {% endif %}</strong>
+                        <span class="price gold-text font-18">{{ cart.total_price() }}</span></div>
+                    <hr style="opacity: 0.2">
+                    {% if cart.status != 'pending' %}
+                        <div style=" color: #b9b9b9" class="detail"><span>پرداخت موفق</span>
+                            <span>{{ cart.brief_date() }}</span>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                {% if cart.status != 'pending' %}
+                <div class="box">
+                    <div style="flex-direction: column; padding: 2px 0; border-bottom: 1px solid var(--border-color); margin-top: 10px" class="d-flex gap-10px ">
+                        <div class="d-flex gap-10px align-items"><i class="fa-solid fa-user font-18"></i>
+                            <span>{{ cart.user.full_name }}</span>
+                        </div>
+                        <span style="text-align: left;" class="font-15 opacity-07">{{ cart.user.phone }}</span>
+                    </div>
+                    <h3>آدرس</h3>
+                    <p class="blue-text2"><i class="fa-solid fa-location-dot"></i> {{ cart.address }} </p>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="box">
+                <div class="order-header">
+                    <h3>تراکنش های این سفارش</h3>
+                </div>
+                <table style="width: 100%">
+                    <thead>
+                    <th>شماره تراکنش</th>
+                    <th>وضعیت</th>
+                    <th>تاریخ</th>
+                    </thead>
+                    <tbody>
+                    {% for pay in cart.payments %}
+                        <tr>
+                            <td data-label="شماره تراکنش">
+                                <div><span>#</span><span class="PERSIAN">{{ pay.id }}</span></div>
+                            </td>
+                            <td data-label="وضعیت" class="{{ pay.status }}">{{ pay.get_status_persian() }}</td>
+                            <td data-label="تاریخ">
+                                <span class="d-flex gap-5px">
+                                    <span style="opacity: 0.4; font-size: 12px">{{ pay.get_pay_date_persian()['hour_minute_second'] }}</span>
+                                    <span>{{ pay.get_pay_date_persian()['year_month_day'] }}</span>
+                                </span>
+                            </td>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}

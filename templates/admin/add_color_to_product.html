@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block header %}
+    <title>پنل ادمین</title>
+{% endblock %}
+
+{% block body %}
+    <h3>رنگ های این محصول</h3>
+    {% for color in product.colors %}
+        <div>
+            <form action="/admin/panel/edit-color-product/{{ color.id }}" method="post">
+                <span>{{ color.get_color_name_persian() }}</span>
+                <input type="text" name="quantity" value="{{ color.quantity }}">
+                <button type="submit">ثبت تغییرات</button>
+            </form>
+        </div>
+    {% endfor %}
+    <br><br>
+    
+    <h3>اضافه کردن رنگ</h3>
+    <form action="#" method="post">
+        <select name="color">
+            {% if not 'blue' in selected_colors %}<option value="blue">آبی</option> {% endif %}
+            {% if not 'red' in selected_colors %}<option value="red">قرمز</option> {% endif %}
+            {% if not 'yellow' in selected_colors %}<option value="yellow">زرد</option> {% endif %}
+            {% if not 'pink' in selected_colors %}<option value="pink">صورتی</option> {% endif %}
+        </select>
+        <input type="number" name="quantity" placeholder="موجودی این محصول" min="0">
+    <button type="submit">ایجاد</button>
+    </form>
+
+{% endblock %}
